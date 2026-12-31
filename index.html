@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AE Tech — Kushalnagar Sub-Division Work Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .custom-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .field-disabled { opacity: 0.45; pointer-events: none; user-select: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 900: '#0f2942', 800: '#1e3a5f', 950: '#091929' },
+                        cesc: { blue: '#1d4ed8', amber: '#d97706' }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Global Header Bar -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-40 border-b border-navy-800">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-navy-800 border border-blue-400/30 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">AE Tech — Kushalnagar Sub-Division Work Tracker</h1>
+                        <p class="text-[11px] text-blue-200 font-medium">CESC &bull; Section Offices: Kushalnagar town, Kudige, Suntikoppa, Madapura, Chettalli</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportActiveCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-blue-900 text-xs font-semibold border border-blue-400/20 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Export CSV
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold border border-blue-400/30 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Import CSV
+                        <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden" onchange="handleCSVFileSelect(event)">
+                    </label>
+                    <button type="button" onclick="downloadActiveCSVTemplate()" title="Download sample CSV template for the active tab" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-blue-900 text-[11px] font-semibold border border-blue-400/20 text-blue-100 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Template
+                    </button>
+                    <button type="button" onclick="copyWhatsAppSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold shadow-sm transition">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                        WhatsApp Summary
+                    </button>
+                    <!-- Data Management Dropdown -->
+                    <div class="relative group">
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-blue-900 text-xs font-semibold border border-blue-400/20 transition">
+                            <span>Data / Backup</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="hidden group-hover:block absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-700 text-xs">
+                            <button type="button" onclick="exportJSONBackup()" class="w-full text-left px-4 py-2 hover:bg-slate-50 font-medium">Backup JSON (All Tabs)</button>
+                            <label class="w-full text-left px-4 py-2 hover:bg-slate-50 font-medium cursor-pointer block">
+                                <span>Restore JSON Backup</span>
+                                <input type="file" accept=".json" class="hidden" onchange="importJSONBackup(event)">
+                            </label>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <button type="button" onclick="confirmAction('Reset all 4 tabs to sample data?', resetSampleData)" class="w-full text-left px-4 py-2 hover:bg-amber-50 text-amber-700 font-semibold">Reset Sample Data</button>
+                            <button type="button" onclick="confirmAction('Clear ALL records across all 4 tabs?', clearAllData)" class="w-full text-left px-4 py-2 hover:bg-rose-50 text-rose-600 font-semibold">Clear All Data</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Main Navigation Tabs -->
+            <nav class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-white/10" role="tablist">
+                <button type="button" id="nav-capex" onclick="switchTab('capex')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-white text-navy-900 shadow-sm flex items-center gap-1.5">
+                    Capex Works (2026-2027) <span id="cnt-capex" class="px-1.5 py-0.5 rounded-full text-[10px] bg-navy-900 text-white">0</span>
+                </button>
+                <button type="button" id="nav-spill" onclick="switchTab('spill')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-navy-800 flex items-center gap-1.5">
+                    Spill Works (2025-2026) <span id="cnt-spill" class="px-1.5 py-0.5 rounded-full text-[10px] bg-navy-800 text-blue-100">0</span>
+                </button>
+                <button type="button" id="nav-breakdown" onclick="switchTab('breakdown')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-navy-800 flex items-center gap-1.5">
+                    Breakdown Work <span id="cnt-breakdown" class="px-1.5 py-0.5 rounded-full text-[10px] bg-navy-800 text-blue-100">0</span>
+                </button>
+                <button type="button" id="nav-gk" onclick="switchTab('gk')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-navy-800 flex items-center gap-1.5">
+                    Ganga Kalyana All Works <span id="cnt-gk" class="px-1.5 py-0.5 rounded-full text-[10px] bg-navy-800 text-blue-100">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- ==================== TAB 1 & TAB 2: CAPEX / SPILL ==================== -->
+        <div id="view-works" class="space-y-5">
+            <section id="works-kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="works-summary-title" class="text-xs font-bold uppercase tracking-wider text-slate-600">Section-wise Summary</h2>
+                    <span class="text-[11px] font-medium text-slate-500">Bill Amount = sum of WO Amount where Bill Submitted = Yes</span>
+                </div>
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-2.5 font-bold">Section</th>
+                                <th class="px-3 py-2.5 font-bold text-center">No. of Works</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-amber-700">To be taken up</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-blue-700">Under progress</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-emerald-700">Completed</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-indigo-700">CR Submitted</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-purple-700">Bills Submitted</th>
+                                <th class="px-4 py-2.5 font-bold text-right">Total Bill Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="works-summary-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Section-wise Work Status</h3>
+                    <div class="relative h-64 w-full"><canvas id="worksBarChart"></canvas></div>
+                </div>
+                <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Work Type Distribution</h3>
+                    <div class="relative h-64 w-full"><canvas id="worksPieChart"></canvas></div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Search</label>
+                        <input id="wf-search" oninput="renderWorksTable()" placeholder="Est No, WO No, LEC..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50">
+                    </div>
+                    <div class="w-36"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Section</label><select id="wf-section" onchange="renderWorksTable()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-36"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Type of Work</label><select id="wf-type" onchange="renderWorksTable()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-40"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Status</label><select id="wf-status" onchange="renderWorksTable()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All Statuses</option><option value="Work to be taken up">Work to be taken up</option><option value="Work under progress">Work under progress</option><option value="Work completed">Work completed</option></select></div>
+                    <div class="w-24"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CR Sub.</label><select id="wf-cr" onchange="renderWorksTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <div class="w-24"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Bill Sub.</label><select id="wf-bill" onchange="renderWorksTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <button type="button" onclick="openWorkModal()" class="px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition">+ Add Work</button>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scroll max-h-[500px]">
+                    <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                        <thead class="bg-navy-900 text-slate-100 sticky top-0 z-10 uppercase tracking-wider text-[10px]">
+                            <tr>
+                                <th class="px-3 py-3">#</th>
+                                <th class="px-3 py-3">Section</th>
+                                <th class="px-3 py-3">Est. No / Date</th>
+                                <th class="px-3 py-3">Type</th>
+                                <th class="px-3 py-3">Exec</th>
+                                <th class="px-3 py-3">WO No / Date</th>
+                                <th class="px-3 py-3 text-right">WO Amount (₹)</th>
+                                <th class="px-3 py-3 text-center">Qty</th>
+                                <th class="px-3 py-3">Award / LEC</th>
+                                <th class="px-3 py-3">Status</th>
+                                <th class="px-3 py-3 text-center">CR</th>
+                                <th class="px-3 py-3 text-center">Bill</th>
+                                <th class="px-3 py-3">MB No/Page</th>
+                                <th class="px-3 py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="works-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 3: BREAKDOWN WORK ==================== -->
+        <div id="view-breakdown" class="hidden space-y-5">
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-rose-50/70 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-rose-800">Display A — Section-wise Broken Poles Tally (Auto-Tallied)</h2>
+                    <span class="text-[11px] font-medium text-rose-700">Pending = Declared - Estimation Submitted</span>
+                </div>
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-2.5 font-bold">Section</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-rose-700">Declared Total (PSC / RCC)</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-blue-700">Poles Est. Submitted</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-emerald-700">Poles Sanctioned</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-amber-700">Pending to Estimate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bd-poles-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Display B — Section-wise Breakdown Estimates & Billing Summary</h2>
+                </div>
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-2.5 font-bold">Section</th>
+                                <th class="px-3 py-2.5 font-bold text-center">No. of Est. Submitted</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-emerald-700">Est. Sanctioned</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-indigo-700">CR Submitted</th>
+                                <th class="px-3 py-2.5 font-bold text-center text-purple-700">Bills Submitted</th>
+                                <th class="px-4 py-2.5 font-bold text-right">Total Bill Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bd-billing-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Declared vs Estimated vs Sanctioned vs Pending Poles</h3>
+                    <div class="relative h-64 w-full"><canvas id="bdBarChart"></canvas></div>
+                </div>
+                <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Declared Poles Share (Section-wise)</h3>
+                    <div class="relative h-64 w-full"><canvas id="bdPieChart"></canvas></div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex-1 min-w-[180px]"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Search</label><input id="bf-search" oninput="renderBreakdownTable()" placeholder="Est No, WO No, Place, Feeder..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></div>
+                    <div class="w-36"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Section</label><select id="bf-section" onchange="renderBreakdownTable()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-32"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Est. Sanctioned</label><select id="bf-sanc" onchange="renderBreakdownTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <div class="w-24"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CR Sub.</label><select id="bf-cr" onchange="renderBreakdownTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <div class="w-24"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Bill Sub.</label><select id="bf-bill" onchange="renderBreakdownTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+                    <button type="button" onclick="openBreakdownModal()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition">+ Add Breakdown Work</button>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scroll max-h-[500px]">
+                    <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                        <thead class="bg-navy-900 text-slate-100 sticky top-0 z-10 uppercase tracking-wider text-[10px]">
+                            <tr>
+                                <th class="px-3 py-3">#</th>
+                                <th class="px-3 py-3">Section</th>
+                                <th class="px-3 py-3">Damage Date</th>
+                                <th class="px-3 py-3 text-center">Declared (R/P)</th>
+                                <th class="px-3 py-3 text-center">Est. Poles</th>
+                                <th class="px-3 py-3">Est. No / Date</th>
+                                <th class="px-3 py-3">Exec</th>
+                                <th class="px-3 py-3 text-center">Sanctioned</th>
+                                <th class="px-3 py-3">WO No / Amount</th>
+                                <th class="px-3 py-3 text-center">CR</th>
+                                <th class="px-3 py-3 text-center">Bill</th>
+                                <th class="px-3 py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bd-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 4: GANGA KALYANA ALL WORKS ==================== -->
+        <div id="view-gk" class="hidden space-y-5">
+            <section id="gk-kpi-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"></section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Ganga Kalyana Analytics View</h2>
+                    <div class="inline-flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg">
+                        <button type="button" onclick="setGKGroup('section')" id="gkg-section" class="px-3 py-1.5 rounded-md text-xs font-bold bg-white text-navy-900 shadow-sm">Section wise</button>
+                        <button type="button" onclick="setGKGroup('corp')" id="gkg-corp" class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-600">Corporation wise</button>
+                        <button type="button" onclick="setGKGroup('capacity')" id="gkg-capacity" class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-600">Capacity wise (HP)</button>
+                        <button type="button" onclick="setGKGroup('status')" id="gkg-status" class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-600">Work status wise</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <div class="lg:col-span-5 overflow-x-auto custom-scroll">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-700 text-[11px] uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-3 py-2 font-bold" id="gk-group-col">Section</th>
+                                    <th class="px-3 py-2 font-bold text-center">Total</th>
+                                    <th class="px-3 py-2 font-bold text-center text-emerald-700">Completed</th>
+                                    <th class="px-3 py-2 font-bold text-center text-amber-700">Pending</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gk-group-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                    <div class="lg:col-span-4 relative h-56 w-full"><canvas id="gkBarChart"></canvas></div>
+                    <div class="lg:col-span-3 relative h-56 w-full"><canvas id="gkPieChart"></canvas></div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex-1 min-w-[160px]"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Search</label><input id="gkf-search" oninput="renderGKTable()" placeholder="Reg ID, Consumer, RR No, Est, WO..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></div>
+                    <div class="w-36"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Section</label><select id="gkf-section" onchange="renderGKTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-40"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Corporation</label><select id="gkf-corp" onchange="renderGKTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-28"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Capacity (HP)</label><select id="gkf-cap" onchange="renderGKTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"></select></div>
+                    <div class="w-32"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Type of Work</label><select id="gkf-type" onchange="renderGKTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Service main">Service main</option><option value="LT extension">LT extension</option><option value="ADTC">ADTC</option></select></div>
+                    <div class="w-36"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Status</label><select id="gkf-status" onchange="renderGKTable()" class="w-full px-2 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50"><option value="All">All</option><option value="Work to be taken up">Work to be taken up</option><option value="Work under progress">Work under progress</option><option value="Work completed">Work completed</option></select></div>
+                    <button type="button" onclick="openGKModal()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition">+ Add GK Work</button>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scroll max-h-[500px]">
+                    <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                        <thead class="bg-navy-900 text-slate-100 sticky top-0 z-10 uppercase tracking-wider text-[10px]">
+                            <tr>
+                                <th class="px-3 py-3">#</th>
+                                <th class="px-3 py-3">Section</th>
+                                <th class="px-3 py-3">GK Reg ID / Date</th>
+                                <th class="px-3 py-3">Consumer</th>
+                                <th class="px-3 py-3 text-center">HP</th>
+                                <th class="px-3 py-3">Corporation</th>
+                                <th class="px-3 py-3">Work Type</th>
+                                <th class="px-3 py-3">Est. No</th>
+                                <th class="px-3 py-3">WO No / Amount</th>
+                                <th class="px-3 py-3">Status</th>
+                                <th class="px-3 py-3">RR Number</th>
+                                <th class="px-3 py-3 text-center">CR</th>
+                                <th class="px-3 py-3 text-center">Bill</th>
+                                <th class="px-3 py-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gk-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL 1: CAPEX / SPILL (13-STEP) ==================== -->
+    <div id="modal-work" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal('modal-work')"></div>
+        <div class="absolute inset-y-0 right-0 max-w-3xl w-full bg-white shadow-2xl flex flex-col">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 id="mw-title" class="text-base font-bold">Add Work</h3>
+                <button type="button" onclick="closeModal('modal-work')" class="p-1 rounded hover:bg-white/10">✕</button>
+            </div>
+            <form id="form-work" onsubmit="saveWork(event)" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll text-xs">
+                <input type="hidden" id="mw-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div><label class="font-bold text-slate-700 block mb-1">1. Section *</label><select id="mw-section" required class="w-full p-2 border rounded-lg bg-white"></select></div>
+                    <div><label class="font-bold text-slate-700 block mb-1">4. Type of Execution *</label><select id="mw-exec" required onchange="syncWorkModal()" class="w-full p-2 border rounded-lg bg-white"><option>LC</option><option>Dept</option><option>PTK</option><option>TTK</option><option>DCW</option></select></div>
+                    <div><label class="font-bold text-slate-700 block mb-1">2a. Estimation Number *</label><input id="mw-estno" required class="w-full p-2 border rounded-lg bg-white"></div>
+                    <div><label class="font-bold text-slate-700 block mb-1">2b. Estimation Date *</label><input id="mw-estdate" type="date" required class="w-full p-2 border rounded-lg bg-white"></div>
+                    <div class="sm:col-span-2">
+                        <label class="font-bold text-slate-700 block mb-1">3. Type of Work *</label>
+                        <div class="flex gap-2">
+                            <select id="mw-type" required class="flex-1 p-2 border rounded-lg bg-white"></select>
+                            <button type="button" onclick="toggleEl('mw-addtype-box')" class="px-3 py-2 rounded-lg bg-blue-50 text-cesc-blue border border-blue-200 font-bold">+ Add Type of work</button>
+                        </div>
+                        <div id="mw-addtype-box" class="hidden mt-2 flex gap-2">
+                            <input id="mw-newtype" placeholder="Custom work type..." class="flex-1 p-1.5 border rounded">
+                            <button type="button" onclick="addCustomWorkType()" class="px-3 py-1.5 rounded bg-cesc-blue text-white font-bold">Save</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <h4 class="font-bold text-slate-800 uppercase">5. Work Order Details</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div><label class="block text-[10px] font-bold text-slate-500 mb-1">WO Number *</label><input id="mw-wono" required class="w-full p-2 border rounded bg-slate-50"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-500 mb-1">WO Date *</label><input id="mw-wodate" type="date" required class="w-full p-2 border rounded bg-slate-50"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Amount (INR) *</label><input id="mw-amount" type="number" step="0.01" required class="w-full p-2 border rounded bg-slate-50 tabular-nums"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-500 mb-1">Quantity *</label><input id="mw-qty" required class="w-full p-2 border rounded bg-slate-50"></div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+                    <span class="font-bold text-slate-800">6. Sanctioned Estimate Received</span>
+                    <select id="mw-sanc" class="p-2 border rounded-lg bg-slate-50 font-semibold"><option>Yes</option><option>No</option></select>
+                </div>
+                <div id="mw-award-block" class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-cesc-blue uppercase">7–10. Award & Manual Award</span>
+                        <span id="mw-dept-note" class="hidden px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Not Required (Dept)</span>
+                    </div>
+                    <div id="mw-award-inner" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="font-bold block mb-1">7. Awarded</label><select id="mw-awarded" onchange="syncWorkModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                        <div id="mw-lec-wrap"><label class="font-bold block mb-1">8a. LEC Name / Agency</label><input id="mw-lec" class="w-full p-2 border rounded bg-white"></div>
+                        <div id="mw-adate-wrap"><label class="font-bold block mb-1">8b. Award Date</label><input id="mw-awarddate" type="date" class="w-full p-2 border rounded bg-white"></div>
+                        <div><label class="font-bold block mb-1">9. Est. sent to Manual award</label><select id="mw-msent" onchange="syncWorkModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                        <div id="mw-mrecd-wrap"><label class="font-bold block mb-1">10. Manual award Received</label><select id="mw-mrecd" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <div><label class="font-bold text-slate-700 block mb-1">11. Status of Work *</label><select id="mw-status" onchange="syncWorkModal()" class="w-full p-2 border rounded-lg bg-slate-50 font-semibold"><option>Work to be taken up</option><option>Work under progress</option><option>Work completed</option></select></div>
+                    <div id="mw-cr-wrap" class="flex items-center justify-between p-2.5 rounded bg-slate-50 border"><span class="font-bold">12. CR Submitted (when completed)</span><select id="mw-cr" onchange="syncWorkModal()" class="p-1.5 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    <div id="mw-bill-wrap" class="p-2.5 rounded bg-slate-50 border space-y-2.5">
+                        <div class="flex items-center justify-between"><span class="font-bold">13. Bill Submitted (when CR = Yes)</span><select id="mw-bill" onchange="syncWorkModal()" class="p-1.5 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                        <div id="mw-bill-sub" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                            <div id="mw-mb-wrap" class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[10px] font-bold mb-1">13a. MB Number</label><input id="mw-mbno" class="w-full p-1.5 border rounded bg-white"></div>
+                                <div><label class="block text-[10px] font-bold mb-1">13b. MB Page</label><input id="mw-mbpage" class="w-full p-1.5 border rounded bg-white"></div>
+                            </div>
+                            <div id="mw-docs-host"></div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-work')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                <button type="submit" form="form-work" class="px-5 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white">Save Work</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: BREAKDOWN WORK (17-STEP) ==================== -->
+    <div id="modal-breakdown" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal('modal-breakdown')"></div>
+        <div class="absolute inset-y-0 right-0 max-w-3xl w-full bg-white shadow-2xl flex flex-col">
+            <div class="px-6 py-4 bg-rose-800 text-white flex items-center justify-between">
+                <h3 id="mbd-title" class="text-base font-bold">Add Breakdown Work</h3>
+                <button type="button" onclick="closeModal('modal-breakdown')" class="p-1 rounded hover:bg-white/10">✕</button>
+            </div>
+            <form id="form-breakdown" onsubmit="saveBreakdown(event)" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll text-xs">
+                <input type="hidden" id="mbd-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-rose-50/50 border border-rose-200">
+                    <div><label class="font-bold block mb-1">1. Section *</label><select id="mbd-section" required class="w-full p-2 border rounded bg-white"></select></div>
+                    <div><label class="font-bold block mb-1">3. Date of Damage *</label><input id="mbd-dmgdate" type="date" required class="w-full p-2 border rounded bg-white"></div>
+                    <div class="sm:col-span-2 grid grid-cols-3 gap-2">
+                        <div><label class="font-bold block mb-1">2a. Declared RCC</label><input id="mbd-drcc" type="number" min="0" value="0" oninput="calcBDDeclared()" class="w-full p-2 border rounded bg-white"></div>
+                        <div><label class="font-bold block mb-1">2b. Declared PSC</label><input id="mbd-dpsc" type="number" min="0" value="0" oninput="calcBDDeclared()" class="w-full p-2 border rounded bg-white"></div>
+                        <div><label class="font-bold block mb-1">2. Total Declared</label><input id="mbd-dtot" type="number" min="0" value="0" readonly class="w-full p-2 border rounded bg-slate-100 font-bold"></div>
+                    </div>
+                    <div class="sm:col-span-2 space-y-2">
+                        <div class="flex items-center justify-between"><span class="font-bold text-rose-800">Dynamic Pole Entries (HT/LT, Feeder, DTC, Place)</span><button type="button" onclick="addPoleRow()" class="px-2.5 py-1 rounded bg-rose-700 text-white font-bold text-[11px]">+ Add Pole Detail</button></div>
+                        <div id="mbd-poles-list" class="space-y-1.5"></div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="font-bold block mb-1">4a. Estimation Number</label><input id="mbd-estno" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div><label class="font-bold block mb-1">4b. Estimation Date</label><input id="mbd-estdate" type="date" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div class="sm:col-span-2 grid grid-cols-3 gap-2">
+                        <div><label class="font-bold block mb-1">5a. Est. RCC Poles</label><input id="mbd-ercc" type="number" min="0" value="0" oninput="calcBDEst()" class="w-full p-2 border rounded bg-slate-50"></div>
+                        <div><label class="font-bold block mb-1">5b. Est. PSC Poles</label><input id="mbd-epsc" type="number" min="0" value="0" oninput="calcBDEst()" class="w-full p-2 border rounded bg-slate-50"></div>
+                        <div><label class="font-bold block mb-1">5. Total Est. Poles</label><input id="mbd-etot" type="number" min="0" value="0" readonly class="w-full p-2 border rounded bg-slate-100 font-bold"></div>
+                    </div>
+                    <div><label class="font-bold block mb-1">6. Type of Execution</label><select id="mbd-exec" onchange="syncBDModal()" class="w-full p-2 border rounded bg-slate-50"><option>LC</option><option>Dept</option></select></div>
+                    <div><label class="font-bold block mb-1">7. Estimate Sanctioned</label><select id="mbd-estsanc" onchange="syncBDModal()" class="w-full p-2 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div id="mbd-psanc-wrap"><label class="font-bold block mb-1">8. No. of Poles Sanctioned</label><input id="mbd-psanc" type="number" min="0" value="0" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div><label class="font-bold block mb-1">10. Sanctioned Est. Received</label><select id="mbd-sancrecd" class="w-full p-2 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <h4 class="font-bold uppercase">9. Work Order Details</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div><label class="block text-[10px] font-bold mb-1">WO Number</label><input id="mbd-wono" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">WO Date</label><input id="mbd-wodate" type="date" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">Amount (INR)</label><input id="mbd-amount" type="number" step="0.01" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">Quantity</label><input id="mbd-qty" class="w-full p-1.5 border rounded"></div>
+                    </div>
+                </div>
+                <div id="mbd-award-block" class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="font-bold block mb-1">11. Award</label><select id="mbd-award" onchange="syncBDModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    <div id="mbd-atype-wrap"><label class="font-bold block mb-1">12. Type of Award</label><select id="mbd-atype" class="w-full p-2 border rounded bg-white"><option>LC</option><option>PTK</option></select></div>
+                    <div id="mbd-lec-wrap"><label class="font-bold block mb-1">13a. LEC Name / Agency</label><input id="mbd-lec" class="w-full p-2 border rounded bg-white"></div>
+                    <div id="mbd-adate-wrap"><label class="font-bold block mb-1">13b. Award Date</label><input id="mbd-adate" type="date" class="w-full p-2 border rounded bg-white"></div>
+                    <div><label class="font-bold block mb-1">14. Est. sent to Manual award</label><select id="mbd-msent" onchange="syncBDModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    <div id="mbd-mrecd-wrap"><label class="font-bold block mb-1">15. Manual award Received</label><select id="mbd-mrecd" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between"><span class="font-bold">16. CR Submitted</span><select id="mbd-cr" onchange="syncBDModal()" class="p-1.5 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div class="flex items-center justify-between"><span class="font-bold">17. Bill Submitted</span><select id="mbd-bill" onchange="syncBDModal()" class="p-1.5 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div id="mbd-bill-sub" class="hidden pt-2 border-t space-y-2">
+                        <div id="mbd-mb-wrap" class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-[10px] font-bold mb-1">MB Number</label><input id="mbd-mbno" class="w-full p-1.5 border rounded"></div>
+                            <div><label class="block text-[10px] font-bold mb-1">MB Page</label><input id="mbd-mbpage" class="w-full p-1.5 border rounded"></div>
+                        </div>
+                        <div id="mbd-docs-host"></div>
+                    </div>
+                </div>
+            </form>
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-breakdown')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                <button type="submit" form="form-breakdown" class="px-5 py-2 rounded-lg text-xs font-bold bg-rose-700 text-white">Save Breakdown</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: GANGA KALYANA (19-STEP + RR NUMBER) ==================== -->
+    <div id="modal-gk" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal('modal-gk')"></div>
+        <div class="absolute inset-y-0 right-0 max-w-3xl w-full bg-white shadow-2xl flex flex-col">
+            <div class="px-6 py-4 bg-emerald-800 text-white flex items-center justify-between">
+                <h3 id="mgk-title" class="text-base font-bold">Add Ganga Kalyana Work</h3>
+                <button type="button" onclick="closeModal('modal-gk')" class="p-1 rounded hover:bg-white/10">✕</button>
+            </div>
+            <form id="form-gk" onsubmit="saveGK(event)" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll text-xs">
+                <input type="hidden" id="mgk-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200">
+                    <div><label class="font-bold block mb-1">1. Section *</label><select id="mgk-section" required class="w-full p-2 border rounded bg-white"></select></div>
+                    <div><label class="font-bold block mb-1">4. Capacity of Pump (HP) *</label><input id="mgk-cap" required placeholder="e.g. 5 HP" class="w-full p-2 border rounded bg-white"></div>
+                    <div><label class="font-bold block mb-1">2a. GK Reg ID *</label><input id="mgk-regid" required class="w-full p-2 border rounded bg-white"></div>
+                    <div><label class="font-bold block mb-1">2b. Date *</label><input id="mgk-regdate" type="date" required class="w-full p-2 border rounded bg-white"></div>
+                    <div class="sm:col-span-2"><label class="font-bold block mb-1">3. Consumer Name & Address *</label><input id="mgk-consumer" required class="w-full p-2 border rounded bg-white"></div>
+                    <div class="sm:col-span-2">
+                        <label for="mgk-corp" class="font-bold block mb-1">5. Corporation Name *</label>
+                        <input type="text" id="mgk-corp" required autocomplete="off" placeholder="Type corporation name or click a quick-pick button below..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        <div class="mt-2 max-h-40 overflow-y-auto custom-scroll border border-slate-200 rounded-lg p-1.5 bg-white grid grid-cols-1 sm:grid-cols-2 gap-1.5" id="gk-corp-quickpicks"></div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="font-bold block mb-1">6a. Estimation Number</label><input id="mgk-estno" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div><label class="font-bold block mb-1">6b. Estimation Date</label><input id="mgk-estdate" type="date" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div><label class="font-bold block mb-1">7. Type of Work</label><select id="mgk-type" onchange="syncGKModal()" class="w-full p-2 border rounded bg-slate-50"><option value="Service main">Service main</option><option value="LT extension">LT extension</option><option value="ADTC">ADTC</option></select></div>
+                    <div><label class="font-bold block mb-1">8. Type of Execution</label><select id="mgk-exec" class="w-full p-2 border rounded bg-slate-50"><option>LC</option><option>PTK</option></select></div>
+                    <div id="mgk-lt-wrap" class="hidden"><label class="font-bold block mb-1">LT Length</label><input id="mgk-ltlen" placeholder="e.g. 120 m" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div id="mgk-ht-wrap" class="hidden"><label class="font-bold block mb-1">HT Length</label><input id="mgk-htlen" placeholder="e.g. 150 m" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div id="mgk-dtr-wrap" class="hidden"><label class="font-bold block mb-1">DTr Capacity</label><input id="mgk-dtrcap" placeholder="e.g. 25 kVA" class="w-full p-2 border rounded bg-slate-50"></div>
+                    <div><label class="font-bold block mb-1">9. Estimate Sanctioned</label><select id="mgk-estsanc" onchange="syncGKModal()" class="w-full p-2 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div><label class="font-bold block mb-1">11. Sanctioned Est. Received</label><select id="mgk-sancrecd" class="w-full p-2 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                </div>
+
+                <div id="mgk-wo-wrap" class="p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <h4 class="font-bold uppercase">10. Work Order Details</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div><label class="block text-[10px] font-bold mb-1">WO Number</label><input id="mgk-wono" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">WO Date</label><input id="mgk-wodate" type="date" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">Amount (INR)</label><input id="mgk-amount" type="number" step="0.01" class="w-full p-1.5 border rounded"></div>
+                        <div><label class="block text-[10px] font-bold mb-1">Quantity</label><input id="mgk-qty" class="w-full p-1.5 border rounded"></div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="font-bold block mb-1">12. Awarded</label><select id="mgk-award" onchange="syncGKModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    <div id="mgk-atype-wrap"><label class="font-bold block mb-1">13. Type of Award</label><select id="mgk-atype" class="w-full p-2 border rounded bg-white"><option>LC</option><option>PTK</option></select></div>
+                    <div id="mgk-lec-wrap"><label class="font-bold block mb-1">14a. LEC Name / Agency</label><input id="mgk-lec" class="w-full p-2 border rounded bg-white"></div>
+                    <div id="mgk-adate-wrap"><label class="font-bold block mb-1">14b. Award Date</label><input id="mgk-adate" type="date" class="w-full p-2 border rounded bg-white"></div>
+                    <div><label class="font-bold block mb-1">15. Est. sent to Manual award</label><select id="mgk-msent" onchange="syncGKModal()" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                    <div id="mgk-mrecd-wrap"><label class="font-bold block mb-1">16. Manual award Received</label><select id="mgk-mrecd" class="w-full p-2 border rounded bg-white"><option>No</option><option>Yes</option></select></div>
+                </div>
+
+                <div class="p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <div><label class="font-bold block mb-1">17. Status of Work</label><select id="mgk-status" onchange="syncGKModal()" class="w-full p-2 border rounded bg-slate-50 font-semibold"><option value="Work to be taken up">Work to be taken up</option><option value="Work under progress">Work under progress</option><option value="Work completed">Work completed</option></select></div>
+                    <div id="mgk-rr-wrap" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <label for="mgk-rrnumber" class="font-bold text-emerald-800 block mb-1">17a. RR Number (Required when Work completed)</label>
+                        <input type="text" id="mgk-rrnumber" placeholder="Enter RR Number..." class="w-full p-2 border border-emerald-300 rounded bg-white">
+                    </div>
+                    <div class="flex items-center justify-between"><span class="font-bold">18. CR Submitted</span><select id="mgk-cr" onchange="syncGKModal()" class="p-1.5 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div class="flex items-center justify-between"><span class="font-bold">19. Bill Submitted</span><select id="mgk-bill" onchange="syncGKModal()" class="p-1.5 border rounded bg-slate-50"><option>No</option><option>Yes</option></select></div>
+                    <div id="mgk-bill-sub" class="hidden pt-2 border-t space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="block text-[10px] font-bold mb-1">MB Number</label><input id="mgk-mbno" class="w-full p-1.5 border rounded"></div>
+                            <div><label class="block text-[10px] font-bold mb-1">MB Page</label><input id="mgk-mbpage" class="w-full p-1.5 border rounded"></div>
+                        </div>
+                        <div id="mgk-docs-host"></div>
+                    </div>
+                </div>
+            </form>
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-gk')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                <button type="submit" form="form-gk" class="px-5 py-2 rounded-lg text-xs font-bold bg-emerald-700 text-white">Save GK Work</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Dialog -->
+    <div id="confirm-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeModal('confirm-modal')"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl border max-w-sm w-full p-5 space-y-4">
+            <h4 class="text-sm font-bold text-slate-900">Confirm Action</h4>
+            <p id="confirm-text" class="text-xs text-slate-600"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('confirm-modal')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                <button type="button" id="confirm-ok" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSV Import Preview Modal -->
+    <div id="csv-preview-modal" class="fixed inset-0 z-[85] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="cancelCSVImport()"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full flex flex-col max-h-[85vh] overflow-hidden">
+            <div class="px-5 py-3.5 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                    <h4 id="csv-preview-title" class="text-sm font-bold">Import CSV Preview</h4>
+                    <p id="csv-preview-subtitle" class="text-[11px] text-blue-200">Review parsed records before importing</p>
+                </div>
+                <button type="button" onclick="cancelCSVImport()" class="p-1 rounded hover:bg-white/10">✕</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto custom-scroll text-xs">
+                <div class="flex flex-wrap items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="font-bold text-slate-700">Import Mode:</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-800">
+                        <input type="radio" name="csv-import-mode" value="append" checked class="accent-blue-600">
+                        Append to existing records
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-rose-700">
+                        <input type="radio" name="csv-import-mode" value="replace" class="accent-rose-600">
+                        Replace current tab's records
+                    </label>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-600 uppercase text-[10px] mb-2">Preview (First 3 Rows)</div>
+                    <div id="csv-preview-table-host" class="overflow-x-auto custom-scroll border border-slate-200 rounded-lg"></div>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t flex items-center justify-end gap-2">
+                <button type="button" onclick="cancelCSVImport()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                <button type="button" onclick="confirmCSVImport()" class="px-5 py-2 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Confirm Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[90] hidden bg-navy-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold border border-navy-800"></div>
+
+    <script>
+        const SECTIONS = ["Kushalnagar town", "Kudige", "Suntikoppa", "Madapura", "Chettalli"];
+        const DEFAULT_WORK_TYPES = ["ADTC", "Reconducting", "GK", "EM by Static", "Smart meters", "SS plate"];
+        const DEFAULT_DOCS = ["Labour bill", "Completion report", "Joint inventory", "Sanctioned estimate", "Manual work award", "Purchase bills"];
+        const GK_CORPORATIONS = [
+            "Dr. B.R. Ambedkar Development Corporation (ADCL)",
+            "Karnataka Maharshi Valmiki Scheduled Tribes Development Corporation (KMVSTDC)",
+            "D. Devaraj Urs Backward Classes Development Corporation (DBCDC)",
+            "Karnataka Minorities Development Corporation (KMDC)",
+            "Karnataka Adi Jambava Development Corporation (KAJDC)",
+            "Karnataka Bhovi Development Corporation (KBDC)",
+            "Karnataka Thanda Development Corporation (KTDC)",
+            "Karnataka Vishwakarma Communities Development Corporation (KVCDC)",
+            "Karnataka Uppara Development Corporation (KUDC)",
+            "Nijasharana Ambigara Chowdaiah Development Corporation (NACDC)",
+            "Karnataka Savitha Samaja Development Corporation (KSSDC)",
+            "Karnataka Madivala Machideva Development Corporation (KMMDC)",
+            "Karnataka Maratha Communities Development Corporation (KMCDC)",
+            "Karnataka Veerashaiva Lingayat Development Corporation (KVLDC)",
+            "Karnataka Vokkaliga Development Corporation (KVDC)",
+            "Karnataka Arya Vysya Community Development Corporation (KAVCDC)",
+            "Karnataka State Brahmin Development Board (KSBDB)",
+            "Karnataka Reddy Community Development Corporation (KRCDC)",
+            "Karnataka Golla / Yadava Development Corporation",
+            "Karnataka Banjara / Lambani Development Corporation"
+        ];
+
+        const KEYS = {
+            capex: 'ae_tech_capex_v1',
+            spill: 'ae_tech_spill_v1',
+            breakdown: 'ae_tech_breakdown_v1',
+            gk: 'ae_tech_gk_v1',
+            customWT: 'ae_tech_custom_wt_v1',
+            customDocs: 'ae_tech_custom_docs_v1'
+        };
+
+        let db = { capex: [], spill: [], breakdown: [], gk: [], customWT: [], customDocs: [] };
+        let activeTab = 'capex';
+        let gkGroup = 'section';
+        let charts = {};
+        let pendingCSVImport = { tab: null, records: [] };
+
+        function seedSamples() {
+            db.capex = [
+                { id: 'c1', section: 'Chettalli', estNo: '844262700041', estDate: '2026-06-18', workType: 'GK', exec: 'PTK', woNo: 'H-10978', woDate: '2026-07-01', amount: 410664.23, qty: '1 Job', sanc: 'Yes', awarded: 'Yes', lec: 'AMD Electricals', awardDate: '2026-08-06', msent: 'Yes', mrecd: 'Yes', status: 'Work under progress', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] },
+                { id: 'c2', section: 'Kushalnagar town', estNo: '844262700040', estDate: '2026-06-18', workType: 'ADTC', exec: 'LC', woNo: 'H-10979', woDate: '2026-07-01', amount: 300526.93, qty: '1 No', sanc: 'Yes', awarded: 'Yes', lec: 'Rai Electricals', awardDate: '2026-08-06', msent: 'Yes', mrecd: 'Yes', status: 'Work completed', cr: 'Yes', bill: 'Yes', mbNo: 'MB-26/104', mbPage: '12-18', docs: ['Labour bill', 'Completion report'] },
+                { id: 'c3', section: 'Kudige', estNo: '844262700055', estDate: '2026-07-10', workType: 'Smart meters', exec: 'Dept', woNo: 'H-11002', woDate: '2026-07-20', amount: 145000.00, qty: '50 Nos', sanc: 'Yes', awarded: 'No', lec: '', awardDate: '', msent: 'No', mrecd: 'No', status: 'Work to be taken up', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] }
+            ];
+            db.spill = [
+                { id: 's1', section: 'Kudige', estNo: '844252600021', estDate: '2025-10-12', workType: 'Reconducting', exec: 'PTK', woNo: 'H-9811', woDate: '2025-11-01', amount: 365000.00, qty: '2.1 Km', sanc: 'Yes', awarded: 'Yes', lec: 'Nagaveni Electricals', awardDate: '2025-11-18', msent: 'Yes', mrecd: 'Yes', status: 'Work completed', cr: 'Yes', bill: 'Yes', mbNo: 'MB-25/044', mbPage: '5-12', docs: ['Labour bill', 'Completion report'] },
+                { id: 's2', section: 'Madapura', estNo: '844252600022', estDate: '2025-11-05', workType: 'SS plate', exec: 'Dept', woNo: 'H-9825', woDate: '2025-11-20', amount: 88000.00, qty: '40 Nos', sanc: 'Yes', awarded: 'No', lec: '', awardDate: '', msent: 'No', mrecd: 'No', status: 'Work under progress', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] }
+            ];
+            db.breakdown = [
+                { id: 'b1', section: 'Kudige', dmgDate: '2026-07-12', drcc: 2, dpsc: 3, dtot: 5, poles: [{ line: 'HT', type: 'RCC', feeder: 'F2-Kudige', dtc: 'DTC-14', place: 'Huligunda' }], estNo: 'BD-26-001', estDate: '2026-07-14', ercc: 2, epsc: 3, etot: 5, exec: 'LC', estsanc: 'Yes', psanc: 5, sancrecd: 'Yes', wono: 'B-401', wodate: '2026-07-20', amount: 94500.00, qty: '5 Poles', award: 'Yes', atype: 'LC', lec: 'Rai Electricals', adate: '2026-07-22', msent: 'Yes', mrecd: 'Yes', cr: 'Yes', bill: 'Yes', mbNo: 'MB-BD/09', mbPage: '3-6', docs: ['Labour bill', 'Joint inventory'] },
+                { id: 'b2', section: 'Chettalli', dmgDate: '2026-08-03', drcc: 1, dpsc: 4, dtot: 5, poles: [{ line: 'LT', type: 'PSC', feeder: 'F1-Chettalli', dtc: 'DTC-03', place: 'Coffee Estate Rd' }], estNo: 'BD-26-002', estDate: '2026-08-05', ercc: 1, epsc: 2, etot: 3, exec: 'Dept', estsanc: 'No', psanc: 0, sancrecd: 'No', wono: '', wodate: '', amount: 0, qty: '', award: 'No', atype: '', lec: '', adate: '', msent: 'No', mrecd: 'No', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] }
+            ];
+            db.gk = [
+                { id: 'g1', section: 'Kudige', regid: 'GK-2026-11', regdate: '2026-06-05', consumer: 'Ramesh Gowda, Kudige', cap: '5 HP', corp: 'Dr. B.R. Ambedkar Development Corporation (ADCL)', estno: '844262700501', estdate: '2026-06-15', type: 'LT extension', ltlen: '120 m', htlen: '', dtrcap: '', exec: 'LC', estsanc: 'Yes', sancrecd: 'Yes', wono: 'G-201', wodate: '2026-06-28', amount: 78500.00, qty: '1 Job', award: 'Yes', atype: 'LC', lec: 'AMD Electricals', adate: '2026-07-02', msent: 'No', mrecd: 'No', status: 'Work completed', rrNumber: 'RR-KDG-2026-041', cr: 'Yes', bill: 'Yes', mbNo: 'MB-GK/04', mbPage: '11-14', docs: ['Completion report'] },
+                { id: 'g2', section: 'Suntikoppa', regid: 'GK-2026-12', regdate: '2026-07-01', consumer: 'Mahesh K, Suntikoppa', cap: '7.5 HP', corp: 'Karnataka Maharshi Valmiki Scheduled Tribes Development Corporation (KMVSTDC)', estno: '844262700502', estdate: '2026-07-12', type: 'ADTC', ltlen: '80 m', htlen: '150 m', dtrcap: '25 kVA', exec: 'PTK', estsanc: 'Yes', sancrecd: 'Yes', wono: 'G-202', wodate: '2026-07-25', amount: 245000.00, qty: '1 Job', award: 'Yes', atype: 'PTK', lec: 'Nagaveni Electricals', adate: '2026-08-01', msent: 'Yes', mrecd: 'No', status: 'Work under progress', rrNumber: '', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] },
+                { id: 'g3', section: 'Madapura', regid: 'GK-2026-13', regdate: '2026-08-10', consumer: 'Salma Banu, Madapura', cap: '5 HP', corp: 'Karnataka Minorities Development Corporation (KMDC)', estno: '', estdate: '', type: 'Service main', ltlen: '', htlen: '', dtrcap: '', exec: 'LC', estsanc: 'No', sancrecd: 'No', wono: '', wodate: '', amount: 0, qty: '', award: 'No', atype: 'LC', lec: '', adate: '', msent: 'No', mrecd: 'No', status: 'Work to be taken up', rrNumber: '', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: [] }
+            ];
+            saveAll();
+        }
+
+        function loadAll() {
+            const hasAny = localStorage.getItem(KEYS.capex) || localStorage.getItem(KEYS.spill) || localStorage.getItem(KEYS.breakdown) || localStorage.getItem(KEYS.gk);
+            if (!hasAny) {
+                seedSamples();
+                return;
+            }
+            try {
+                db.capex = JSON.parse(localStorage.getItem(KEYS.capex) || '[]');
+                db.spill = JSON.parse(localStorage.getItem(KEYS.spill) || '[]');
+                db.breakdown = JSON.parse(localStorage.getItem(KEYS.breakdown) || '[]');
+                db.gk = JSON.parse(localStorage.getItem(KEYS.gk) || '[]');
+                db.customWT = JSON.parse(localStorage.getItem(KEYS.customWT) || '[]');
+                db.customDocs = JSON.parse(localStorage.getItem(KEYS.customDocs) || '[]');
+            } catch (err) {
+                console.error('Error loading localStorage, reseeding defaults', err);
+                seedSamples();
+            }
+        }
+
+        function saveAll() {
+            localStorage.setItem(KEYS.capex, JSON.stringify(db.capex));
+            localStorage.setItem(KEYS.spill, JSON.stringify(db.spill));
+            localStorage.setItem(KEYS.breakdown, JSON.stringify(db.breakdown));
+            localStorage.setItem(KEYS.gk, JSON.stringify(db.gk));
+            localStorage.setItem(KEYS.customWT, JSON.stringify(db.customWT));
+            localStorage.setItem(KEYS.customDocs, JSON.stringify(db.customDocs));
+        }
+
+        const inr = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+        const toggleEl = id => document.getElementById(id).classList.toggle('hidden');
+        const closeModal = id => document.getElementById(id).classList.add('hidden');
+        const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2600); };
+        const badge = (v) => {
+            if (['Work completed', 'Yes', 'Paid'].includes(v)) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (['Work under progress', 'Submitted'].includes(v)) return 'bg-blue-50 text-blue-700 border-blue-200';
+            if (['Work to be taken up', 'Work to be take up', 'Pending'].includes(v)) return 'bg-amber-50 text-amber-700 border-amber-200';
+            return 'bg-slate-100 text-slate-600 border-slate-200';
+        };
+        const getAllWT = () => [...new Set([...DEFAULT_WORK_TYPES, ...db.customWT])];
+        const getAllDocs = () => [...new Set([...DEFAULT_DOCS, ...db.customDocs])];
+
+        function confirmAction(text, fn) {
+            document.getElementById('confirm-text').textContent = text;
+            document.getElementById('confirm-ok').onclick = () => { fn(); closeModal('confirm-modal'); };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function resetSampleData() { seedSamples(); populateStaticDropdowns(); renderActiveTab(); toast('Sample data restored'); }
+        function clearAllData() { db.capex = []; db.spill = []; db.breakdown = []; db.gk = []; saveAll(); renderActiveTab(); toast('All records cleared'); }
+
+        function populateStaticDropdowns() {
+            const secOpts = SECTIONS.map(s => `<option value="${s}">${s}</option>`).join('');
+            ['mw-section', 'mbd-section', 'mgk-section'].forEach(id => { document.getElementById(id).innerHTML = secOpts; });
+            ['wf-section', 'bf-section', 'gkf-section'].forEach(id => { document.getElementById(id).innerHTML = `<option value="All">All Sections</option>` + secOpts; });
+            const wtOpts = getAllWT().map(w => `<option value="${w}">${w}</option>`).join('');
+            document.getElementById('mw-type').innerHTML = wtOpts;
+            document.getElementById('wf-type').innerHTML = `<option value="All">All Types</option>` + wtOpts;
+
+            // Render 20 quick-pick corporation buttons for GK modal
+            document.getElementById('gk-corp-quickpicks').innerHTML = GK_CORPORATIONS.map(name => `
+                <button type="button" onclick="pickGKCorp(this)" class="text-left px-2.5 py-1.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-[11px] font-medium text-slate-700 transition">${name}</button>
+            `).join('');
+        }
+
+        function renderDocsWidget(hostId, selected = []) {
+            const all = getAllDocs();
+            const host = document.getElementById(hostId);
+            host.innerHTML = `
+                <div class="bg-white p-2.5 rounded border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-[10px] uppercase text-slate-600">Documents Attached</span>
+                        <button type="button" onclick="toggleEl('${hostId}-add')" class="text-[10px] font-bold text-cesc-blue hover:underline">+ Add Document</button>
+                    </div>
+                    <div id="${hostId}-add" class="hidden flex gap-1.5">
+                        <input id="${hostId}-inp" placeholder="Document name..." class="flex-1 p-1 border rounded text-[11px]">
+                        <button type="button" onclick="addCustomDoc('${hostId}')" class="px-2 py-1 rounded bg-cesc-blue text-white font-bold text-[10px]">Add</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        ${all.map(d => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="${hostId}-chk accent-cesc-blue" value="${d}" ${selected.includes(d) ? 'checked' : ''}><span>${d}</span></label>`).join('')}
+                    </div>
+                </div>`;
+        }
+        function addCustomDoc(hostId) {
+            const inp = document.getElementById(`${hostId}-inp`);
+            const val = inp.value.trim();
+            if (!val) return;
+            const checked = Array.from(document.querySelectorAll(`.${hostId}-chk:checked`)).map(c => c.value);
+            if (!getAllDocs().includes(val)) { db.customDocs.push(val); saveAll(); }
+            checked.push(val);
+            renderDocsWidget(hostId, checked);
+            toast(`Added document: ${val}`);
+        }
+        const getCheckedDocs = hostId => Array.from(document.querySelectorAll(`.${hostId}-chk:checked`)).map(c => c.value);
+
+        function updateNavBadges() {
+            ['capex', 'spill', 'breakdown', 'gk'].forEach(k => {
+                document.getElementById(`cnt-${k}`).textContent = db[k].length;
+                const btn = document.getElementById(`nav-${k}`);
+                btn.className = (activeTab === k)
+                    ? 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-white text-navy-900 shadow-sm flex items-center gap-1.5'
+                    : 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-navy-800 flex items-center gap-1.5';
+            });
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.getElementById('view-works').classList.toggle('hidden', !['capex', 'spill'].includes(tab));
+            document.getElementById('view-breakdown').classList.toggle('hidden', tab !== 'breakdown');
+            document.getElementById('view-gk').classList.toggle('hidden', tab !== 'gk');
+            renderActiveTab();
+        }
+
+        function renderActiveTab() {
+            updateNavBadges();
+            if (activeTab === 'capex' || activeTab === 'spill') renderWorksTab();
+            else if (activeTab === 'breakdown') renderBreakdownTab();
+            else renderGKTab();
+        }
+
+        function destroyChart(key) {
+            if (charts[key]) {
+                charts[key].destroy();
+                delete charts[key];
+            }
+        }
+
+        // ---------- TAB 1 & 2: CAPEX / SPILL ----------
+        function renderWorksTab() {
+            const list = db[activeTab];
+            document.getElementById('works-summary-title').textContent = `${activeTab === 'capex' ? 'Capex Works (2026-2027)' : 'Spill Works (2025-2026)'} — Section-wise Summary`;
+
+            const kpis = [
+                { l: 'Total Estimates Sent', v: list.filter(x => x.estNo).length, c: 'border-l-blue-600' },
+                { l: 'Sanctioned Est. Received', v: list.filter(x => x.sanc === 'Yes').length, c: 'border-l-emerald-600' },
+                { l: 'Sent to Manual Award', v: list.filter(x => x.msent === 'Yes').length, c: 'border-l-amber-500' },
+                { l: 'Manual Award Received', v: list.filter(x => x.mrecd === 'Yes').length, c: 'border-l-indigo-600' }
+            ];
+            document.getElementById('works-kpi-strip').innerHTML = kpis.map(k => `<div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 border-l-4 ${k.c}"><div class="text-[11px] font-bold uppercase text-slate-500">${k.l}</div><div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-0.5">${k.v}</div></div>`).join('');
+
+            const stats = SECTIONS.map(sec => {
+                const r = list.filter(x => x.section === sec);
+                return {
+                    sec, tot: r.length,
+                    to: r.filter(x => x.status === 'Work to be taken up' || x.status === 'Work to be take up').length,
+                    ip: r.filter(x => x.status === 'Work under progress').length,
+                    co: r.filter(x => x.status === 'Work completed').length,
+                    cr: r.filter(x => x.cr === 'Yes').length,
+                    bi: r.filter(x => x.bill === 'Yes').length,
+                    amt: r.filter(x => x.bill === 'Yes').reduce((s, x) => s + Number(x.amount || 0), 0)
+                };
+            });
+            const T = stats.reduce((a, b) => ({ tot: a.tot + b.tot, to: a.to + b.to, ip: a.ip + b.ip, co: a.co + b.co, cr: a.cr + b.cr, bi: a.bi + b.bi, amt: a.amt + b.amt }), { tot: 0, to: 0, ip: 0, co: 0, cr: 0, bi: 0, amt: 0 });
+            document.getElementById('works-summary-tbody').innerHTML = stats.map(s => `
+                <tr class="hover:bg-slate-50"><td class="px-4 py-2 font-semibold">${s.sec}</td><td class="px-3 py-2 text-center font-bold">${s.tot}</td><td class="px-3 py-2 text-center text-amber-700">${s.to}</td><td class="px-3 py-2 text-center text-blue-700">${s.ip}</td><td class="px-3 py-2 text-center text-emerald-700">${s.co}</td><td class="px-3 py-2 text-center text-indigo-700">${s.cr}</td><td class="px-3 py-2 text-center text-purple-700">${s.bi}</td><td class="px-4 py-2 text-right font-semibold tabular-nums">${inr(s.amt)}</td></tr>
+            `).join('') + `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300"><td class="px-4 py-2.5">Total Subdivision</td><td class="px-3 py-2.5 text-center">${T.tot}</td><td class="px-3 py-2.5 text-center text-amber-800">${T.to}</td><td class="px-3 py-2.5 text-center text-blue-800">${T.ip}</td><td class="px-3 py-2.5 text-center text-emerald-800">${T.co}</td><td class="px-3 py-2.5 text-center text-indigo-800">${T.cr}</td><td class="px-3 py-2.5 text-center text-purple-800">${T.bi}</td><td class="px-4 py-2.5 text-right text-cesc-blue tabular-nums">${inr(T.amt)}</td></tr>`;
+
+            destroyChart('wBar');
+            charts.wBar = new Chart(document.getElementById('worksBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: stats.map(s => s.sec),
+                    datasets: [
+                        { label: 'To be taken up', data: stats.map(s => s.to), backgroundColor: '#d97706', borderRadius: 4 },
+                        { label: 'Under progress', data: stats.map(s => s.ip), backgroundColor: '#1d4ed8', borderRadius: 4 },
+                        { label: 'Completed', data: stats.map(s => s.co), backgroundColor: '#059669', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+
+            const wtCounts = {};
+            list.forEach(x => wtCounts[x.workType] = (wtCounts[x.workType] || 0) + 1);
+            destroyChart('wPie');
+            charts.wPie = new Chart(document.getElementById('worksPieChart'), {
+                type: 'doughnut',
+                data: { labels: Object.keys(wtCounts), datasets: [{ data: Object.values(wtCounts), backgroundColor: ['#0f2942', '#1d4ed8', '#059669', '#d97706', '#7c3aed', '#e11d48', '#0891b2'] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+            });
+
+            renderWorksTable();
+        }
+
+        function renderWorksTable() {
+            const q = document.getElementById('wf-search').value.toLowerCase();
+            const sec = document.getElementById('wf-section').value;
+            const tp = document.getElementById('wf-type').value;
+            const st = document.getElementById('wf-status').value;
+            const cr = document.getElementById('wf-cr').value;
+            const bi = document.getElementById('wf-bill').value;
+            const rows = db[activeTab].filter(r =>
+                (sec === 'All' || r.section === sec) && (tp === 'All' || r.workType === tp) &&
+                (st === 'All' || r.status === st) && (cr === 'All' || r.cr === cr) && (bi === 'All' || r.bill === bi) &&
+                (!q || `${r.estNo} ${r.woNo} ${r.lec}`.toLowerCase().includes(q))
+            );
+            document.getElementById('works-tbody').innerHTML = rows.length ? rows.map((r, i) => `
+                <tr class="hover:bg-blue-50/40">
+                    <td class="px-3 py-2 font-semibold text-slate-500">${i + 1}</td>
+                    <td class="px-3 py-2 font-semibold">${r.section}</td>
+                    <td class="px-3 py-2 tabular-nums"><b>${r.estNo}</b><br><span class="text-[10px] text-slate-400">${r.estDate}</span></td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 border font-semibold">${r.workType}</span></td>
+                    <td class="px-3 py-2 font-bold">${r.exec}</td>
+                    <td class="px-3 py-2 tabular-nums"><b>${r.woNo}</b><br><span class="text-[10px] text-slate-400">${r.woDate}</span></td>
+                    <td class="px-3 py-2 text-right font-bold tabular-nums">${inr(r.amount)}</td>
+                    <td class="px-3 py-2 text-center">${r.qty}</td>
+                    <td class="px-3 py-2">${r.exec === 'Dept' ? '<span class="italic text-slate-400">Dept (NA)</span>' : (r.awarded === 'Yes' ? r.lec : 'No')}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.status)}">${r.status}</span></td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.cr)}">${r.cr}</span></td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.bill)}">${r.bill}</span></td>
+                    <td class="px-3 py-2 tabular-nums">${r.mbNo ? `${r.mbNo} / p.${r.mbPage}` : '-'}</td>
+                    <td class="px-3 py-2 text-center">
+                        <button type="button" onclick="openWorkModal('${r.id}')" class="px-2 py-1 rounded bg-blue-50 text-cesc-blue font-bold mr-1">Edit</button>
+                        <button type="button" onclick="confirmAction('Delete this work?',()=>{db[activeTab]=db[activeTab].filter(x=>x.id!=='${r.id}');saveAll();renderActiveTab();toast('Deleted')})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Del</button>
+                    </td>
+                </tr>`).join('') : `<tr><td colspan="14" class="text-center py-8 text-slate-400">No records found.</td></tr>`;
+        }
+
+        function addCustomWorkType() {
+            const val = document.getElementById('mw-newtype').value.trim();
+            if (!val) return;
+            if (!getAllWT().includes(val)) { db.customWT.push(val); saveAll(); }
+            populateStaticDropdowns();
+            document.getElementById('mw-type').value = val;
+            document.getElementById('mw-newtype').value = '';
+            toggleEl('mw-addtype-box');
+            toast(`Added work type: ${val}`);
+        }
+
+        function syncWorkModal() {
+            const isDept = document.getElementById('mw-exec').value === 'Dept';
+            document.getElementById('mw-dept-note').classList.toggle('hidden', !isDept);
+            document.getElementById('mw-award-inner').classList.toggle('field-disabled', isDept);
+            const aw = !isDept && document.getElementById('mw-awarded').value === 'Yes';
+            document.getElementById('mw-lec-wrap').classList.toggle('field-disabled', !aw);
+            document.getElementById('mw-adate-wrap').classList.toggle('field-disabled', !aw);
+            const ms = !isDept && document.getElementById('mw-msent').value === 'Yes';
+            document.getElementById('mw-mrecd-wrap').classList.toggle('field-disabled', !ms);
+            const comp = document.getElementById('mw-status').value === 'Work completed';
+            document.getElementById('mw-cr-wrap').classList.toggle('field-disabled', !comp);
+            if (!comp) document.getElementById('mw-cr').value = 'No';
+            const crYes = comp && document.getElementById('mw-cr').value === 'Yes';
+            document.getElementById('mw-bill-wrap').classList.toggle('field-disabled', !crYes);
+            if (!crYes) document.getElementById('mw-bill').value = 'No';
+            const billYes = crYes && document.getElementById('mw-bill').value === 'Yes';
+            document.getElementById('mw-bill-sub').classList.toggle('hidden', !billYes);
+            document.getElementById('mw-mb-wrap').classList.toggle('hidden', isDept);
+        }
+
+        function openWorkModal(id = '') {
+            document.getElementById('form-work').reset();
+            document.getElementById('mw-id').value = id;
+            const rec = id ? db[activeTab].find(x => x.id === id) : null;
+            document.getElementById('mw-title').textContent = rec ? `Edit Work — ${rec.woNo}` : `Add New Work (${activeTab === 'capex' ? 'Capex' : 'Spill'})`;
+            if (rec) {
+                const map = { estno: 'estNo', estdate: 'estDate', type: 'workType', wono: 'woNo', wodate: 'woDate', mbno: 'mbNo', mbpage: 'mbPage' };
+                ['section', 'estno', 'estdate', 'type', 'exec', 'wono', 'wodate', 'amount', 'qty', 'sanc', 'awarded', 'lec', 'awarddate', 'msent', 'mrecd', 'status', 'cr', 'bill', 'mbno', 'mbpage'].forEach(k => {
+                    const el = document.getElementById(`mw-${k}`);
+                    if (el) el.value = rec[map[k] || k] ?? '';
+                });
+            }
+            renderDocsWidget('mw-docs-host', rec ? rec.docs || [] : []);
+            syncWorkModal();
+            document.getElementById('modal-work').classList.remove('hidden');
+        }
+
+        function saveWork(e) {
+            e.preventDefault();
+            const id = document.getElementById('mw-id').value;
+            const isDept = document.getElementById('mw-exec').value === 'Dept';
+            const obj = {
+                id: id || ('w_' + Date.now()),
+                section: document.getElementById('mw-section').value,
+                estNo: document.getElementById('mw-estno').value.trim(),
+                estDate: document.getElementById('mw-estdate').value,
+                workType: document.getElementById('mw-type').value,
+                exec: document.getElementById('mw-exec').value,
+                woNo: document.getElementById('mw-wono').value.trim(),
+                woDate: document.getElementById('mw-wodate').value,
+                amount: parseFloat(document.getElementById('mw-amount').value) || 0,
+                qty: document.getElementById('mw-qty').value.trim(),
+                sanc: document.getElementById('mw-sanc').value,
+                awarded: isDept ? 'No' : document.getElementById('mw-awarded').value,
+                lec: (!isDept && document.getElementById('mw-awarded').value === 'Yes') ? document.getElementById('mw-lec').value.trim() : '',
+                awardDate: (!isDept && document.getElementById('mw-awarded').value === 'Yes') ? document.getElementById('mw-awarddate').value : '',
+                msent: isDept ? 'No' : document.getElementById('mw-msent').value,
+                mrecd: isDept ? 'No' : document.getElementById('mw-mrecd').value,
+                status: document.getElementById('mw-status').value,
+                cr: document.getElementById('mw-cr').value,
+                bill: document.getElementById('mw-bill').value,
+                mbNo: (!isDept && document.getElementById('mw-bill').value === 'Yes') ? document.getElementById('mw-mbno').value.trim() : '',
+                mbPage: (!isDept && document.getElementById('mw-bill').value === 'Yes') ? document.getElementById('mw-mbpage').value.trim() : '',
+                docs: document.getElementById('mw-bill').value === 'Yes' ? getCheckedDocs('mw-docs-host') : []
+            };
+            if (id) { const idx = db[activeTab].findIndex(x => x.id === id); if (idx >= 0) db[activeTab][idx] = obj; }
+            else db[activeTab].push(obj);
+            saveAll(); closeModal('modal-work'); renderActiveTab(); toast('Work saved');
+        }
+
+        // ---------- TAB 3: BREAKDOWN WORK ----------
+        function renderBreakdownTab() {
+            const list = db.breakdown;
+            const stats = SECTIONS.map(sec => {
+                const r = list.filter(x => x.section === sec);
+                const drcc = r.reduce((s, x) => s + Number(x.drcc || 0), 0);
+                const dpsc = r.reduce((s, x) => s + Number(x.dpsc || 0), 0);
+                const dtot = drcc + dpsc;
+                const etot = r.reduce((s, x) => s + Number(x.etot || 0), 0);
+                const psanc = r.reduce((s, x) => s + (x.estsanc === 'Yes' ? Number(x.psanc || 0) : 0), 0);
+                return {
+                    sec, drcc, dpsc, dtot, etot, psanc, pending: dtot - etot,
+                    estSub: r.filter(x => x.estNo).length,
+                    estSanc: r.filter(x => x.estsanc === 'Yes').length,
+                    cr: r.filter(x => x.cr === 'Yes').length,
+                    bi: r.filter(x => x.bill === 'Yes').length,
+                    amt: r.filter(x => x.bill === 'Yes').reduce((s, x) => s + Number(x.amount || 0), 0)
+                };
+            });
+            const T = stats.reduce((a, b) => ({ drcc: a.drcc + b.drcc, dpsc: a.dpsc + b.dpsc, dtot: a.dtot + b.dtot, etot: a.etot + b.etot, psanc: a.psanc + b.psanc, pending: a.pending + b.pending, estSub: a.estSub + b.estSub, estSanc: a.estSanc + b.estSanc, cr: a.cr + b.cr, bi: a.bi + b.bi, amt: a.amt + b.amt }), { drcc: 0, dpsc: 0, dtot: 0, etot: 0, psanc: 0, pending: 0, estSub: 0, estSanc: 0, cr: 0, bi: 0, amt: 0 });
+
+            document.getElementById('bd-poles-tbody').innerHTML = stats.map(s => `<tr class="hover:bg-slate-50"><td class="px-4 py-2 font-semibold">${s.sec}</td><td class="px-3 py-2 text-center font-bold text-rose-700">${s.dtot} <span class="text-[11px] font-normal text-slate-500">(PSC: ${s.dpsc}, RCC: ${s.drcc})</span></td><td class="px-3 py-2 text-center text-blue-700 font-semibold">${s.etot}</td><td class="px-3 py-2 text-center text-emerald-700 font-semibold">${s.psanc}</td><td class="px-3 py-2 text-center text-amber-700 font-bold">${s.pending}</td></tr>`).join('')
+                + `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300"><td class="px-4 py-2.5">Total Subdivision</td><td class="px-3 py-2.5 text-center text-rose-800">${T.dtot} (PSC: ${T.dpsc}, RCC: ${T.drcc})</td><td class="px-3 py-2.5 text-center text-blue-800">${T.etot}</td><td class="px-3 py-2.5 text-center text-emerald-800">${T.psanc}</td><td class="px-3 py-2.5 text-center text-amber-800">${T.pending}</td></tr>`;
+
+            document.getElementById('bd-billing-tbody').innerHTML = stats.map(s => `<tr class="hover:bg-slate-50"><td class="px-4 py-2 font-semibold">${s.sec}</td><td class="px-3 py-2 text-center font-bold">${s.estSub}</td><td class="px-3 py-2 text-center text-emerald-700">${s.estSanc}</td><td class="px-3 py-2 text-center text-indigo-700">${s.cr}</td><td class="px-3 py-2 text-center text-purple-700">${s.bi}</td><td class="px-4 py-2 text-right font-semibold tabular-nums">${inr(s.amt)}</td></tr>`).join('')
+                + `<tr class="bg-slate-100 font-extrabold border-t-2 border-slate-300"><td class="px-4 py-2.5">Total Subdivision</td><td class="px-3 py-2.5 text-center">${T.estSub}</td><td class="px-3 py-2.5 text-center text-emerald-800">${T.estSanc}</td><td class="px-3 py-2.5 text-center text-indigo-800">${T.cr}</td><td class="px-3 py-2.5 text-center text-purple-800">${T.bi}</td><td class="px-4 py-2.5 text-right text-cesc-blue tabular-nums">${inr(T.amt)}</td></tr>`;
+
+            destroyChart('bdBar');
+            charts.bdBar = new Chart(document.getElementById('bdBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: stats.map(s => s.sec),
+                    datasets: [
+                        { label: 'Declared', data: stats.map(s => s.dtot), backgroundColor: '#e11d48', borderRadius: 4 },
+                        { label: 'Estimated', data: stats.map(s => s.etot), backgroundColor: '#1d4ed8', borderRadius: 4 },
+                        { label: 'Sanctioned', data: stats.map(s => s.psanc), backgroundColor: '#059669', borderRadius: 4 },
+                        { label: 'Pending', data: stats.map(s => s.pending), backgroundColor: '#d97706', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+            destroyChart('bdPie');
+            charts.bdPie = new Chart(document.getElementById('bdPieChart'), {
+                type: 'doughnut',
+                data: { labels: stats.map(s => s.sec), datasets: [{ data: stats.map(s => s.dtot), backgroundColor: ['#0f2942', '#e11d48', '#d97706', '#059669', '#7c3aed'] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+            });
+
+            renderBreakdownTable();
+        }
+
+        function renderBreakdownTable() {
+            const q = document.getElementById('bf-search').value.toLowerCase();
+            const sec = document.getElementById('bf-section').value;
+            const sn = document.getElementById('bf-sanc').value;
+            const cr = document.getElementById('bf-cr').value;
+            const bi = document.getElementById('bf-bill').value;
+            const rows = db.breakdown.filter(r =>
+                (sec === 'All' || r.section === sec) && (sn === 'All' || r.estsanc === sn) && (cr === 'All' || r.cr === cr) && (bi === 'All' || r.bill === bi) &&
+                (!q || `${r.estNo} ${r.wono} ${(r.poles || []).map(p => `${p.feeder} ${p.place}`).join(' ')}`.toLowerCase().includes(q))
+            );
+            document.getElementById('bd-tbody').innerHTML = rows.length ? rows.map((r, i) => `
+                <tr class="hover:bg-rose-50/30">
+                    <td class="px-3 py-2 font-semibold">${i + 1}</td>
+                    <td class="px-3 py-2 font-semibold">${r.section}</td>
+                    <td class="px-3 py-2 tabular-nums">${r.dmgDate}</td>
+                    <td class="px-3 py-2 text-center font-bold text-rose-700">${r.dtot} (${r.drcc}/${r.dpsc})</td>
+                    <td class="px-3 py-2 text-center font-semibold text-blue-700">${r.etot}</td>
+                    <td class="px-3 py-2 tabular-nums">${r.estNo || '-'}</td>
+                    <td class="px-3 py-2 font-bold">${r.exec}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.estsanc)}">${r.estsanc}</span></td>
+                    <td class="px-3 py-2 tabular-nums">${r.wono ? `${r.wono} / ${inr(r.amount)}` : '-'}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.cr)}">${r.cr}</span></td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.bill)}">${r.bill}</span></td>
+                    <td class="px-3 py-2 text-center">
+                        <button type="button" onclick="openBreakdownModal('${r.id}')" class="px-2 py-1 rounded bg-blue-50 text-cesc-blue font-bold mr-1">Edit</button>
+                        <button type="button" onclick="confirmAction('Delete breakdown work?',()=>{db.breakdown=db.breakdown.filter(x=>x.id!=='${r.id}');saveAll();renderActiveTab();toast('Deleted')})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Del</button>
+                    </td>
+                </tr>`).join('') : `<tr><td colspan="12" class="text-center py-8 text-slate-400">No breakdown works found.</td></tr>`;
+        }
+
+        function calcBDDeclared() { document.getElementById('mbd-dtot').value = (Number(document.getElementById('mbd-drcc').value) || 0) + (Number(document.getElementById('mbd-dpsc').value) || 0); }
+        function calcBDEst() { document.getElementById('mbd-etot').value = (Number(document.getElementById('mbd-ercc').value) || 0) + (Number(document.getElementById('mbd-epsc').value) || 0); }
+        function addPoleRow(p = {}) {
+            const div = document.createElement('div');
+            div.className = 'bd-pole-row grid grid-cols-2 sm:grid-cols-6 gap-1.5 items-center bg-white p-1.5 rounded border';
+            div.innerHTML = `<select class="p-line p-1 border rounded text-[11px]"><option ${p.line === 'HT' ? 'selected' : ''}>HT</option><option ${p.line === 'LT' ? 'selected' : ''}>LT</option></select><select class="p-type p-1 border rounded text-[11px]"><option ${p.type === 'RCC' ? 'selected' : ''}>RCC</option><option ${p.type === 'PSC' ? 'selected' : ''}>PSC</option></select><input class="p-feeder p-1 border rounded text-[11px]" placeholder="Feeder" value="${p.feeder || ''}"><input class="p-dtc p-1 border rounded text-[11px]" placeholder="DTC" value="${p.dtc || ''}"><input class="p-place p-1 border rounded text-[11px]" placeholder="Place" value="${p.place || ''}"><button type="button" onclick="this.parentElement.remove()" class="text-rose-600 font-bold text-xs">Remove</button>`;
+            document.getElementById('mbd-poles-list').appendChild(div);
+        }
+        function syncBDModal() {
+            const isDept = document.getElementById('mbd-exec').value === 'Dept';
+            document.getElementById('mbd-psanc-wrap').classList.toggle('field-disabled', document.getElementById('mbd-estsanc').value !== 'Yes');
+            document.getElementById('mbd-award-block').classList.toggle('field-disabled', isDept);
+            const aw = !isDept && document.getElementById('mbd-award').value === 'Yes';
+            ['mbd-atype-wrap', 'mbd-lec-wrap', 'mbd-adate-wrap'].forEach(id => document.getElementById(id).classList.toggle('field-disabled', !aw));
+            document.getElementById('mbd-mrecd-wrap').classList.toggle('field-disabled', !(!isDept && document.getElementById('mbd-msent').value === 'Yes'));
+            document.getElementById('mbd-bill-sub').classList.toggle('hidden', document.getElementById('mbd-bill').value !== 'Yes');
+            document.getElementById('mbd-mb-wrap').classList.toggle('hidden', isDept);
+        }
+        function openBreakdownModal(id = '') {
+            document.getElementById('form-breakdown').reset();
+            document.getElementById('mbd-poles-list').innerHTML = '';
+            document.getElementById('mbd-id').value = id;
+            const rec = id ? db.breakdown.find(x => x.id === id) : null;
+            document.getElementById('mbd-title').textContent = rec ? `Edit Breakdown — ${rec.estNo || 'Pole Damage'}` : 'Add Breakdown Work';
+            if (rec) {
+                const m = { dmgdate: 'dmgDate', estno: 'estNo', estdate: 'estDate', wodate: 'woDate', mbno: 'mbNo', mbpage: 'mbPage' };
+                ['section', 'dmgdate', 'drcc', 'dpsc', 'dtot', 'estno', 'estdate', 'ercc', 'epsc', 'etot', 'exec', 'estsanc', 'psanc', 'sancrecd', 'wono', 'wodate', 'amount', 'qty', 'award', 'atype', 'lec', 'adate', 'msent', 'mrecd', 'cr', 'bill', 'mbno', 'mbpage'].forEach(k => {
+                    const el = document.getElementById(`mbd-${k}`);
+                    if (el) el.value = rec[m[k] || k] ?? '';
+                });
+                (rec.poles || []).forEach(p => addPoleRow(p));
+            }
+            renderDocsWidget('mbd-docs-host', rec ? rec.docs || [] : []);
+            syncBDModal();
+            document.getElementById('modal-breakdown').classList.remove('hidden');
+        }
+        function saveBreakdown(e) {
+            e.preventDefault();
+            const id = document.getElementById('mbd-id').value;
+            const poles = Array.from(document.querySelectorAll('.bd-pole-row')).map(row => ({
+                line: row.querySelector('.p-line').value, type: row.querySelector('.p-type').value,
+                feeder: row.querySelector('.p-feeder').value.trim(), dtc: row.querySelector('.p-dtc').value.trim(), place: row.querySelector('.p-place').value.trim()
+            }));
+            const obj = {
+                id: id || ('b_' + Date.now()),
+                section: document.getElementById('mbd-section').value,
+                dmgDate: document.getElementById('mbd-dmgdate').value,
+                drcc: Number(document.getElementById('mbd-drcc').value) || 0,
+                dpsc: Number(document.getElementById('mbd-dpsc').value) || 0,
+                dtot: Number(document.getElementById('mbd-dtot').value) || 0,
+                poles,
+                estNo: document.getElementById('mbd-estno').value.trim(),
+                estDate: document.getElementById('mbd-estdate').value,
+                ercc: Number(document.getElementById('mbd-ercc').value) || 0,
+                epsc: Number(document.getElementById('mbd-epsc').value) || 0,
+                etot: Number(document.getElementById('mbd-etot').value) || 0,
+                exec: document.getElementById('mbd-exec').value,
+                estsanc: document.getElementById('mbd-estsanc').value,
+                psanc: Number(document.getElementById('mbd-psanc').value) || 0,
+                sancrecd: document.getElementById('mbd-sancrecd').value,
+                wono: document.getElementById('mbd-wono').value.trim(),
+                wodate: document.getElementById('mbd-wodate').value,
+                amount: parseFloat(document.getElementById('mbd-amount').value) || 0,
+                qty: document.getElementById('mbd-qty').value.trim(),
+                award: document.getElementById('mbd-award').value,
+                atype: document.getElementById('mbd-atype').value,
+                lec: document.getElementById('mbd-lec').value.trim(),
+                adate: document.getElementById('mbd-adate').value,
+                msent: document.getElementById('mbd-msent').value,
+                mrecd: document.getElementById('mbd-mrecd').value,
+                cr: document.getElementById('mbd-cr').value,
+                bill: document.getElementById('mbd-bill').value,
+                mbNo: document.getElementById('mbd-mbno').value.trim(),
+                mbPage: document.getElementById('mbd-mbpage').value.trim(),
+                docs: document.getElementById('mbd-bill').value === 'Yes' ? getCheckedDocs('mbd-docs-host') : []
+            };
+            if (id) { const idx = db.breakdown.findIndex(x => x.id === id); if (idx >= 0) db.breakdown[idx] = obj; }
+            else db.breakdown.push(obj);
+            saveAll(); closeModal('modal-breakdown'); renderActiveTab(); toast('Breakdown work saved');
+        }
+
+        // ---------- TAB 4: GANGA KALYANA ----------
+        function setGKGroup(g) {
+            gkGroup = g;
+            ['section', 'corp', 'capacity', 'status'].forEach(k => {
+                document.getElementById(`gkg-${k}`).className = (k === g) ? 'px-3 py-1.5 rounded-md text-xs font-bold bg-white text-navy-900 shadow-sm' : 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600';
+            });
+            renderGKAnalytics();
+        }
+
+        function renderGKTab() {
+            const list = db.gk;
+            const tot = list.length;
+            const est = list.filter(x => x.estno).length;
+            const sanc = list.filter(x => x.estsanc === 'Yes').length;
+            const comp = list.filter(x => x.status === 'Work completed').length;
+            const kpis = [
+                { l: 'Total Works', v: tot, c: 'border-l-navy-900' },
+                { l: 'Total Est. Submitted', v: est, c: 'border-l-blue-600' },
+                { l: 'Total Work Sanctioned', v: sanc, c: 'border-l-indigo-600' },
+                { l: 'Total Completed', v: comp, c: 'border-l-emerald-600' },
+                { l: 'Pending', v: tot - comp, c: 'border-l-amber-500' }
+            ];
+            document.getElementById('gk-kpi-strip').innerHTML = kpis.map(k => `<div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 border-l-4 ${k.c}"><div class="text-[11px] font-bold uppercase text-slate-500">${k.l}</div><div class="text-2xl font-extrabold text-navy-900 tabular-nums mt-0.5">${k.v}</div></div>`).join('');
+
+            const corps = [...new Set(list.map(x => x.corp).filter(Boolean))];
+            const caps = [...new Set(list.map(x => x.cap).filter(Boolean))];
+            document.getElementById('gkf-corp').innerHTML = `<option value="All">All Corporations</option>` + corps.map(c => `<option>${c}</option>`).join('');
+            document.getElementById('gkf-cap').innerHTML = `<option value="All">All HP</option>` + caps.map(c => `<option>${c}</option>`).join('');
+
+            renderGKAnalytics();
+            renderGKTable();
+        }
+
+        function renderGKAnalytics() {
+            const map = { section: 'section', corp: 'corp', capacity: 'cap', status: 'status' };
+            const titles = { section: 'Section', corp: 'Corporation', capacity: 'Capacity (HP)', status: 'Work Status' };
+            const field = map[gkGroup];
+            document.getElementById('gk-group-col').textContent = titles[gkGroup];
+            const groups = {};
+            db.gk.forEach(r => {
+                const k = r[field] || 'Unspecified';
+                if (!groups[k]) groups[k] = { tot: 0, comp: 0 };
+                groups[k].tot++;
+                if (r.status === 'Work completed') groups[k].comp++;
+            });
+            const keys = Object.keys(groups);
+            document.getElementById('gk-group-tbody').innerHTML = keys.map(k => `<tr><td class="px-3 py-2 font-semibold">${k}</td><td class="px-3 py-2 text-center font-bold">${groups[k].tot}</td><td class="px-3 py-2 text-center text-emerald-700">${groups[k].comp}</td><td class="px-3 py-2 text-center text-amber-700">${groups[k].tot - groups[k].comp}</td></tr>`).join('') || `<tr><td colspan="4" class="text-center py-4 text-slate-400">No data</td></tr>`;
+            destroyChart('gkBar');
+            charts.gkBar = new Chart(document.getElementById('gkBarChart'), {
+                type: 'bar',
+                data: { labels: keys, datasets: [{ label: 'Total', data: keys.map(k => groups[k].tot), backgroundColor: '#1d4ed8', borderRadius: 4 }, { label: 'Completed', data: keys.map(k => groups[k].comp), backgroundColor: '#059669', borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+            destroyChart('gkPie');
+            charts.gkPie = new Chart(document.getElementById('gkPieChart'), {
+                type: 'doughnut',
+                data: { labels: keys, datasets: [{ data: keys.map(k => groups[k].tot), backgroundColor: ['#0f2942', '#059669', '#d97706', '#1d4ed8', '#7c3aed', '#e11d48'] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { display: false } } }
+            });
+        }
+
+        function renderGKTable() {
+            const q = document.getElementById('gkf-search').value.toLowerCase();
+            const sec = document.getElementById('gkf-section').value;
+            const corp = document.getElementById('gkf-corp').value;
+            const cap = document.getElementById('gkf-cap').value;
+            const tp = document.getElementById('gkf-type').value;
+            const st = document.getElementById('gkf-status').value;
+            const rows = db.gk.filter(r =>
+                (sec === 'All' || r.section === sec) && (corp === 'All' || r.corp === corp) && (cap === 'All' || r.cap === cap) &&
+                (tp === 'All' || r.type === tp) && (st === 'All' || r.status === st) &&
+                (!q || `${r.regid} ${r.consumer} ${r.corp} ${r.estno} ${r.wono} ${r.rrNumber || ''}`.toLowerCase().includes(q))
+            );
+            document.getElementById('gk-tbody').innerHTML = rows.length ? rows.map((r, i) => `
+                <tr class="hover:bg-emerald-50/30">
+                    <td class="px-3 py-2 font-semibold">${i + 1}</td>
+                    <td class="px-3 py-2 font-semibold">${r.section}</td>
+                    <td class="px-3 py-2 tabular-nums"><b>${r.regid}</b><br><span class="text-[10px] text-slate-400">${r.regdate}</span></td>
+                    <td class="px-3 py-2 max-w-[180px] truncate" title="${r.consumer}">${r.consumer}</td>
+                    <td class="px-3 py-2 text-center font-bold">${r.cap}</td>
+                    <td class="px-3 py-2 max-w-[160px] truncate" title="${r.corp}">${r.corp}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 border font-semibold">${r.type}</span></td>
+                    <td class="px-3 py-2 tabular-nums">${r.estno || '-'}</td>
+                    <td class="px-3 py-2 tabular-nums">${r.wono ? `${r.wono} / ${inr(r.amount)}` : '-'}</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.status)}">${r.status}</span></td>
+                    <td class="px-3 py-2 tabular-nums font-medium text-emerald-800">${r.rrNumber || '—'}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.cr)}">${r.cr}</span></td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge(r.bill)}">${r.bill}</span></td>
+                    <td class="px-3 py-2 text-center">
+                        <button type="button" onclick="openGKModal('${r.id}')" class="px-2 py-1 rounded bg-blue-50 text-cesc-blue font-bold mr-1">Edit</button>
+                        <button type="button" onclick="confirmAction('Delete GK work?',()=>{db.gk=db.gk.filter(x=>x.id!=='${r.id}');saveAll();renderActiveTab();toast('Deleted')})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Del</button>
+                    </td>
+                </tr>`).join('') : `<tr><td colspan="14" class="text-center py-8 text-slate-400">No Ganga Kalyana works found.</td></tr>`;
+        }
+
+        function pickGKCorp(btn) {
+            const corpEl = document.getElementById('mgk-corp');
+            corpEl.disabled = false;
+            corpEl.readOnly = false;
+            corpEl.value = btn.textContent.trim();
+            corpEl.focus();
+        }
+
+        function syncGKModal() {
+            const tp = document.getElementById('mgk-type').value;
+            document.getElementById('mgk-lt-wrap').classList.toggle('hidden', tp === 'Service main');
+            document.getElementById('mgk-ht-wrap').classList.toggle('hidden', tp !== 'ADTC');
+            document.getElementById('mgk-dtr-wrap').classList.toggle('hidden', tp !== 'ADTC');
+            document.getElementById('mgk-wo-wrap').classList.toggle('field-disabled', document.getElementById('mgk-estsanc').value !== 'Yes');
+            const aw = document.getElementById('mgk-award').value === 'Yes';
+            ['mgk-atype-wrap', 'mgk-lec-wrap', 'mgk-adate-wrap'].forEach(id => document.getElementById(id).classList.toggle('field-disabled', !aw));
+            document.getElementById('mgk-mrecd-wrap').classList.toggle('field-disabled', document.getElementById('mgk-msent').value !== 'Yes');
+
+            const comp = document.getElementById('mgk-status').value === 'Work completed';
+            const rrWrap = document.getElementById('mgk-rr-wrap');
+            const rrInp = document.getElementById('mgk-rrnumber');
+            rrWrap.classList.toggle('hidden', !comp);
+            rrInp.disabled = !comp;
+            if (!comp) rrInp.value = '';
+
+            document.getElementById('mgk-bill-sub').classList.toggle('hidden', document.getElementById('mgk-bill').value !== 'Yes');
+        }
+
+        function openGKModal(id = '') {
+            document.getElementById('form-gk').reset();
+            document.getElementById('mgk-id').value = id;
+            const rec = id ? db.gk.find(x => x.id === id) : null;
+            document.getElementById('mgk-title').textContent = rec ? `Edit GK Work — ${rec.regid}` : 'Add Ganga Kalyana Work';
+            if (rec) {
+                const m = { rrnumber: 'rrNumber', mbno: 'mbNo', mbpage: 'mbPage' };
+                ['section', 'regid', 'regdate', 'consumer', 'cap', 'estno', 'estdate', 'type', 'exec', 'ltlen', 'htlen', 'dtrcap', 'estsanc', 'sancrecd', 'wono', 'wodate', 'amount', 'qty', 'award', 'atype', 'lec', 'adate', 'msent', 'mrecd', 'status', 'rrnumber', 'cr', 'bill', 'mbno', 'mbpage'].forEach(k => {
+                    const el = document.getElementById(`mgk-${k}`);
+                    if (el) el.value = rec[m[k] || k] ?? '';
+                });
+            }
+            const corpEl = document.getElementById('mgk-corp');
+            corpEl.disabled = false;
+            corpEl.readOnly = false;
+            corpEl.value = rec ? (rec.corp || rec.corpName || '') : '';
+            renderDocsWidget('mgk-docs-host', rec ? rec.docs || [] : []);
+            syncGKModal();
+            document.getElementById('modal-gk').classList.remove('hidden');
+        }
+
+        function saveGK(e) {
+            e.preventDefault();
+            const id = document.getElementById('mgk-id').value;
+            const status = document.getElementById('mgk-status').value;
+            const corpVal = document.getElementById('mgk-corp').value.trim();
+            const obj = {
+                id: id || ('g_' + Date.now()),
+                section: document.getElementById('mgk-section').value,
+                regid: document.getElementById('mgk-regid').value.trim(),
+                regdate: document.getElementById('mgk-regdate').value,
+                consumer: document.getElementById('mgk-consumer').value.trim(),
+                cap: document.getElementById('mgk-cap').value.trim(),
+                corp: corpVal,
+                corpName: corpVal,
+                estno: document.getElementById('mgk-estno').value.trim(),
+                estdate: document.getElementById('mgk-estdate').value,
+                type: document.getElementById('mgk-type').value,
+                exec: document.getElementById('mgk-exec').value,
+                ltlen: document.getElementById('mgk-ltlen').value.trim(),
+                htlen: document.getElementById('mgk-htlen').value.trim(),
+                dtrcap: document.getElementById('mgk-dtrcap').value.trim(),
+                estsanc: document.getElementById('mgk-estsanc').value,
+                sancrecd: document.getElementById('mgk-sancrecd').value,
+                wono: document.getElementById('mgk-wono').value.trim(),
+                wodate: document.getElementById('mgk-wodate').value,
+                amount: parseFloat(document.getElementById('mgk-amount').value) || 0,
+                qty: document.getElementById('mgk-qty').value.trim(),
+                award: document.getElementById('mgk-award').value,
+                atype: document.getElementById('mgk-atype').value,
+                lec: document.getElementById('mgk-lec').value.trim(),
+                adate: document.getElementById('mgk-adate').value,
+                msent: document.getElementById('mgk-msent').value,
+                mrecd: document.getElementById('mgk-mrecd').value,
+                status,
+                rrNumber: status === 'Work completed' ? document.getElementById('mgk-rrnumber').value.trim() : '',
+                cr: document.getElementById('mgk-cr').value,
+                bill: document.getElementById('mgk-bill').value,
+                mbNo: document.getElementById('mgk-mbno').value.trim(),
+                mbPage: document.getElementById('mgk-mbpage').value.trim(),
+                docs: document.getElementById('mgk-bill').value === 'Yes' ? getCheckedDocs('mgk-docs-host') : []
+            };
+            if (id) { const idx = db.gk.findIndex(x => x.id === id); if (idx >= 0) db.gk[idx] = obj; }
+            else db.gk.push(obj);
+            saveAll(); closeModal('modal-gk'); renderActiveTab(); toast('GK Work saved');
+        }
+
+        // ---------- UTILITIES: CSV / JSON / WHATSAPP ----------
+        const TAB_TITLES = {
+            capex: 'Capex Works (2026-2027)',
+            spill: 'Spill Works (2025-2026)',
+            breakdown: 'Breakdown Work',
+            gk: 'Ganga Kalyana All Works'
+        };
+
+        const CSV_SCHEMAS = {
+            works: [
+                { key: 'section', header: 'Section', aliases: ['section', 'section office'] },
+                { key: 'estNo', header: 'Est. No.', aliases: ['est no', 'est. no.', 'est. no', 'estimation number', 'estimate no', 'estno'] },
+                { key: 'estDate', header: 'Est. Date', aliases: ['est date', 'est. date', 'estimation date', 'estimate date', 'estdate'] },
+                { key: 'workType', header: 'Work Type', aliases: ['work type', 'type of work', 'worktype', 'type'] },
+                { key: 'exec', header: 'Execution', aliases: ['execution', 'type of execution', 'exec'] },
+                { key: 'woNo', header: 'WO No.', aliases: ['wo no', 'wo no.', 'work order no', 'work order number', 'wono'] },
+                { key: 'woDate', header: 'WO Date', aliases: ['wo date', 'work order date', 'wodate'] },
+                { key: 'amount', header: 'WO Amount', aliases: ['wo amount', 'amount', 'cost', 'cost of estimate (inr)', 'wo amt'], type: 'number' },
+                { key: 'qty', header: 'Quantity', aliases: ['quantity', 'qty'] },
+                { key: 'sanc', header: 'Sanc. Est. Recd', aliases: ['sanc est recd', 'sanc. est. recd', 'sanctioned estimate received', 'sanc'], type: 'yn' },
+                { key: 'awarded', header: 'Awarded', aliases: ['awarded', 'award'], type: 'yn' },
+                { key: 'lec', header: 'LEC/Agency', aliases: ['lec/agency', 'lec name', 'lec', 'agency', 'contractor'] },
+                { key: 'awardDate', header: 'Award Date', aliases: ['award date', 'awarddate'] },
+                { key: 'msent', header: 'Sent Manual Award', aliases: ['sent manual award', 'est sent to manual award', 'manual award sent', 'msent'], type: 'yn' },
+                { key: 'mrecd', header: 'Manual Award Recd', aliases: ['manual award recd', 'manual award received', 'mrecd'], type: 'yn' },
+                { key: 'status', header: 'Status', aliases: ['status', 'status of work', 'work status'] },
+                { key: 'cr', header: 'CR Submitted', aliases: ['cr submitted', 'cr status', 'cr'], type: 'yn' },
+                { key: 'bill', header: 'Bill Submitted', aliases: ['bill submitted', 'bill status', 'bill'], type: 'yn' },
+                { key: 'mbNo', header: 'MB No.', aliases: ['mb no', 'mb no.', 'mb number', 'mbno'] },
+                { key: 'mbPage', header: 'MB Page', aliases: ['mb page', 'mb page no', 'mb page no.', 'mbpage'] },
+                { key: 'docs', header: 'Docs', aliases: ['docs', 'documents', 'supporting docs', 'documents attached'], type: 'docs' }
+            ],
+            breakdown: [
+                { key: 'section', header: 'Section', aliases: ['section'] },
+                { key: 'dmgDate', header: 'Date of Damage', aliases: ['date of damage', 'damage date', 'dmgdate'] },
+                { key: 'dtot', header: 'Declared Total', aliases: ['declared total', 'dtot', 'total declared'], type: 'int' },
+                { key: 'drcc', header: 'Declared RCC', aliases: ['declared rcc', 'drcc'], type: 'int' },
+                { key: 'dpsc', header: 'Declared PSC', aliases: ['declared psc', 'dpsc'], type: 'int' },
+                { key: 'estNo', header: 'Est. No.', aliases: ['est no', 'est. no.', 'est. no', 'estimation number', 'estno'] },
+                { key: 'estDate', header: 'Est. Date', aliases: ['est date', 'est. date', 'estimation date', 'estdate'] },
+                { key: 'etot', header: 'Est. Poles Total', aliases: ['est poles total', 'est. poles total', 'etot', 'total est poles'], type: 'int' },
+                { key: 'ercc', header: 'Est. RCC', aliases: ['est rcc', 'est. rcc', 'ercc'], type: 'int' },
+                { key: 'epsc', header: 'Est. PSC', aliases: ['est psc', 'est. psc', 'epsc'], type: 'int' },
+                { key: 'exec', header: 'Execution', aliases: ['execution', 'type of execution', 'exec'] },
+                { key: 'estsanc', header: 'Est. Sanctioned', aliases: ['est sanctioned', 'est. sanctioned', 'estimate sanctioned', 'estsanc'], type: 'yn' },
+                { key: 'psanc', header: 'Sanctioned Poles', aliases: ['sanctioned poles', 'no of poles sanctioned', 'psanc'], type: 'int' },
+                { key: 'wono', header: 'WO No.', aliases: ['wo no', 'wo no.', 'work order no', 'wono'] },
+                { key: 'wodate', header: 'WO Date', aliases: ['wo date', 'work order date', 'wodate'] },
+                { key: 'amount', header: 'WO Amount', aliases: ['wo amount', 'amount', 'cost'], type: 'number' },
+                { key: 'qty', header: 'Quantity', aliases: ['quantity', 'qty'] },
+                { key: 'sancrecd', header: 'Sanc. Est. Recd', aliases: ['sanc est recd', 'sanc. est. recd', 'sanctioned estimate received', 'sancrecd'], type: 'yn' },
+                { key: 'award', header: 'Awarded', aliases: ['awarded', 'award'], type: 'yn' },
+                { key: 'atype', header: 'Award Type', aliases: ['award type', 'type of award', 'atype'] },
+                { key: 'lec', header: 'LEC/Agency', aliases: ['lec/agency', 'lec name', 'lec', 'agency'] },
+                { key: 'adate', header: 'Award Date', aliases: ['award date', 'adate'] },
+                { key: 'msent', header: 'Sent Manual Award', aliases: ['sent manual award', 'est sent to manual award', 'msent'], type: 'yn' },
+                { key: 'mrecd', header: 'Manual Award Recd', aliases: ['manual award recd', 'manual award received', 'mrecd'], type: 'yn' },
+                { key: 'cr', header: 'CR Submitted', aliases: ['cr submitted', 'cr'], type: 'yn' },
+                { key: 'bill', header: 'Bill Submitted', aliases: ['bill submitted', 'bill'], type: 'yn' },
+                { key: 'mbNo', header: 'MB No.', aliases: ['mb no', 'mb no.', 'mb number', 'mbno'] },
+                { key: 'mbPage', header: 'MB Page', aliases: ['mb page', 'mb page no', 'mbpage'] },
+                { key: 'docs', header: 'Docs', aliases: ['docs', 'documents', 'supporting docs'], type: 'docs' }
+            ],
+            gk: [
+                { key: 'section', header: 'Section', aliases: ['section'] },
+                { key: 'regid', header: 'GK Reg ID', aliases: ['gk reg id', 'reg id', 'regid'] },
+                { key: 'regdate', header: 'GK Date', aliases: ['gk date', 'reg date', 'date', 'regdate'] },
+                { key: 'consumer', header: 'Consumer Name', aliases: ['consumer name', 'consumer name and address', 'consumer'] },
+                { key: 'cap', header: 'Pump HP', aliases: ['pump hp', 'capacity of pump', 'capacity', 'hp', 'cap'] },
+                { key: 'corp', header: 'Corp Name', aliases: ['corp name', 'corporation name', 'corporation', 'corp'] },
+                { key: 'estno', header: 'Est. No.', aliases: ['est no', 'est. no.', 'est. no', 'estimation number', 'estno'] },
+                { key: 'estdate', header: 'Est. Date', aliases: ['est date', 'est. date', 'estimation date', 'estdate'] },
+                { key: 'type', header: 'Work Type', aliases: ['work type', 'type of work', 'type'] },
+                { key: 'ltlen', header: 'LT Length', aliases: ['lt length', 'ltlen'] },
+                { key: 'htlen', header: 'HT Length', aliases: ['ht length', 'htlen'] },
+                { key: 'dtrcap', header: 'DTr Capacity', aliases: ['dtr capacity', 'dtrcap'] },
+                { key: 'exec', header: 'Execution', aliases: ['execution', 'type of execution', 'exec'] },
+                { key: 'estsanc', header: 'Est. Sanctioned', aliases: ['est sanctioned', 'est. sanctioned', 'estimate sanctioned', 'estsanc'], type: 'yn' },
+                { key: 'wono', header: 'WO No.', aliases: ['wo no', 'wo no.', 'work order no', 'wono'] },
+                { key: 'wodate', header: 'WO Date', aliases: ['wo date', 'work order date', 'wodate'] },
+                { key: 'amount', header: 'WO Amount', aliases: ['wo amount', 'amount', 'cost'], type: 'number' },
+                { key: 'qty', header: 'Quantity', aliases: ['quantity', 'qty'] },
+                { key: 'sancrecd', header: 'Sanc. Est. Recd', aliases: ['sanc est recd', 'sanc. est. recd', 'sancrecd'], type: 'yn' },
+                { key: 'award', header: 'Awarded', aliases: ['awarded', 'award'], type: 'yn' },
+                { key: 'atype', header: 'Award Type', aliases: ['award type', 'type of award', 'atype'] },
+                { key: 'lec', header: 'LEC/Agency', aliases: ['lec/agency', 'lec name', 'lec', 'agency'] },
+                { key: 'adate', header: 'Award Date', aliases: ['award date', 'adate'] },
+                { key: 'msent', header: 'Sent Manual Award', aliases: ['sent manual award', 'msent'], type: 'yn' },
+                { key: 'mrecd', header: 'Manual Award Recd', aliases: ['manual award recd', 'mrecd'], type: 'yn' },
+                { key: 'status', header: 'Status', aliases: ['status', 'status of work', 'work status'] },
+                { key: 'rrNumber', header: 'RR Number', aliases: ['rr number', 'rr no', 'rrno', 'rrnumber'] },
+                { key: 'cr', header: 'CR Submitted', aliases: ['cr submitted', 'cr'], type: 'yn' },
+                { key: 'bill', header: 'Bill Submitted', aliases: ['bill submitted', 'bill'], type: 'yn' },
+                { key: 'mbNo', header: 'MB No.', aliases: ['mb no', 'mb no.', 'mb number', 'mbno'] },
+                { key: 'mbPage', header: 'MB Page', aliases: ['mb page', 'mb page no', 'mbpage'] },
+                { key: 'docs', header: 'Docs', aliases: ['docs', 'documents', 'supporting docs'], type: 'docs' }
+            ]
+        };
+
+        const getSchemaForTab = tab => (tab === 'capex' || tab === 'spill') ? CSV_SCHEMAS.works : CSV_SCHEMAS[tab];
+        const normHeader = h => String(h || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+        const parseNum = v => { const n = parseFloat(String(v ?? '').replace(/[₹,\s]/g, '')); return isNaN(n) ? 0 : n; };
+        const parseIntClean = v => Math.round(parseNum(v));
+        const parseYN = v => /^y(es)?|true|1$/i.test(String(v || '').trim()) ? 'Yes' : 'No';
+
+        function parseRFC4180CSV(text) {
+            const rows = [];
+            let row = [];
+            let cell = '';
+            let inQuotes = false;
+            const s = text.replace(/^\uFEFF/, '');
+            for (let i = 0; i < s.length; i++) {
+                const c = s[i];
+                const next = s[i + 1];
+                if (inQuotes) {
+                    if (c === '"' && next === '"') { cell += '"'; i++; }
+                    else if (c === '"') { inQuotes = false; }
+                    else { cell += c; }
+                } else {
+                    if (c === '"') { inQuotes = true; }
+                    else if (c === ',') { row.push(cell); cell = ''; }
+                    else if (c === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+                    else if (c === '\n' || c === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+                    else { cell += c; }
+                }
+            }
+            if (cell !== '' || row.length > 0) { row.push(cell); rows.push(row); }
+            return rows.filter(r => r.some(v => String(v).trim() !== ''));
+        }
+
+        function handleCSVFileSelect(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const rawRows = parseRFC4180CSV(ev.target.result);
+                if (rawRows.length < 2) return toast('CSV has no data rows to import');
+                const headers = rawRows[0].map(normHeader);
+                const schema = getSchemaForTab(activeTab);
+                const colMap = schema.map(col => ({
+                    col,
+                    idx: headers.findIndex(h => h === normHeader(col.header) || col.aliases.includes(h))
+                }));
+                const parsed = [];
+                for (let i = 1; i < rawRows.length; i++) {
+                    const r = rawRows[i];
+                    const obj = { id: `${activeTab[0]}_imp_${Date.now()}_${i}` };
+                    colMap.forEach(({ col, idx }) => {
+                        const rawVal = idx >= 0 ? String(r[idx] ?? '').trim() : '';
+                        if (col.type === 'number') obj[col.key] = parseNum(rawVal);
+                        else if (col.type === 'int') obj[col.key] = parseIntClean(rawVal);
+                        else if (col.type === 'yn') obj[col.key] = rawVal ? parseYN(rawVal) : 'No';
+                        else if (col.type === 'docs') obj[col.key] = rawVal ? rawVal.split(/[;|]/).map(x => x.trim()).filter(Boolean) : [];
+                        else obj[col.key] = rawVal;
+                    });
+                    if (activeTab === 'capex' || activeTab === 'spill') {
+                        obj.section = obj.section || SECTIONS[0];
+                        obj.workType = obj.workType || DEFAULT_WORK_TYPES[0];
+                        obj.exec = obj.exec || 'LC';
+                        obj.status = obj.status || 'Work to be taken up';
+                    } else if (activeTab === 'breakdown') {
+                        obj.section = obj.section || SECTIONS[0];
+                        obj.exec = obj.exec || 'LC';
+                        obj.poles = [];
+                        if (!obj.dtot && (obj.drcc || obj.dpsc)) obj.dtot = obj.drcc + obj.dpsc;
+                        if (!obj.etot && (obj.ercc || obj.epsc)) obj.etot = obj.ercc + obj.epsc;
+                    } else if (activeTab === 'gk') {
+                        obj.section = obj.section || SECTIONS[0];
+                        obj.type = obj.type || 'Service main';
+                        obj.exec = obj.exec || 'LC';
+                        obj.status = obj.status || 'Work to be taken up';
+                        if (obj.status !== 'Work completed') obj.rrNumber = '';
+                    }
+                    parsed.push(obj);
+                }
+                if (!parsed.length) return toast('No valid rows found in CSV');
+                pendingCSVImport = { tab: activeTab, records: parsed };
+                openCSVPreviewModal(schema, parsed);
+            };
+            reader.readAsText(file);
+        }
+
+        function openCSVPreviewModal(schema, records) {
+            document.getElementById('csv-preview-title').textContent = `Import CSV — ${TAB_TITLES[activeTab]}`;
+            document.getElementById('csv-preview-subtitle').textContent = `${records.length} row(s) ready to import. Choose Append or Replace below.`;
+            document.querySelector('input[name="csv-import-mode"][value="append"]').checked = true;
+            const previewCols = schema.slice(0, 8);
+            const previewRows = records.slice(0, 3);
+            document.getElementById('csv-preview-table-host').innerHTML = `
+                <table class="w-full text-left border-collapse whitespace-nowrap text-[11px]">
+                    <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                        <tr>${previewCols.map(c => `<th class="px-2.5 py-2 font-bold">${c.header}</th>`).join('')}</tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        ${previewRows.map(r => `<tr>${previewCols.map(c => {
+                            const v = Array.isArray(r[c.key]) ? r[c.key].join('; ') : (r[c.key] ?? '');
+                            return `<td class="px-2.5 py-1.5">${v === '' ? '—' : v}</td>`;
+                        }).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>`;
+            document.getElementById('csv-preview-modal').classList.remove('hidden');
+        }
+
+        function cancelCSVImport() {
+            pendingCSVImport = { tab: null, records: [] };
+            closeModal('csv-preview-modal');
+        }
+
+        function confirmCSVImport() {
+            const { tab, records } = pendingCSVImport;
+            if (!tab || !records.length) return cancelCSVImport();
+            const mode = document.querySelector('input[name="csv-import-mode"]:checked').value;
+            if (mode === 'replace') db[tab] = records;
+            else db[tab] = [...db[tab], ...records];
+            saveAll();
+            closeModal('csv-preview-modal');
+            pendingCSVImport = { tab: null, records: [] };
+            renderActiveTab();
+            toast(`${mode === 'replace' ? 'Replaced with' : 'Imported'} ${records.length} record(s) in ${TAB_TITLES[tab]}`);
+        }
+
+        function downloadActiveCSVTemplate() {
+            const schema = getSchemaForTab(activeTab);
+            let sample = {};
+            if (activeTab === 'capex' || activeTab === 'spill') {
+                sample = {
+                    section: 'Kudige', estNo: '844262700201', estDate: '2026-08-01', workType: 'ADTC', exec: 'PTK',
+                    woNo: 'H-11201', woDate: '2026-08-10', amount: 250000, qty: '1 No', sanc: 'Yes', awarded: 'Yes',
+                    lec: 'AMD Electricals', awardDate: '2026-08-15', msent: 'No', mrecd: 'No',
+                    status: 'Work under progress', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: 'Sanctioned estimate'
+                };
+            } else if (activeTab === 'breakdown') {
+                sample = {
+                    section: 'Chettalli', dmgDate: '2026-08-12', dtot: 3, drcc: 1, dpsc: 2,
+                    estNo: 'BD-26-010', estDate: '2026-08-14', etot: 3, ercc: 1, epsc: 2, exec: 'LC',
+                    estsanc: 'Yes', psanc: 3, wono: 'B-501', wodate: '2026-08-18', amount: 65000, qty: '3 Poles',
+                    sancrecd: 'Yes', award: 'Yes', atype: 'LC', lec: 'Rai Electricals', adate: '2026-08-20',
+                    msent: 'No', mrecd: 'No', cr: 'No', bill: 'No', mbNo: '', mbPage: '', docs: ''
+                };
+            } else {
+                sample = {
+                    section: 'Suntikoppa', regid: 'GK-2026-99', regdate: '2026-08-05', consumer: 'Sample Farmer, Suntikoppa',
+                    cap: '5 HP', corp: 'Dr. B.R. Ambedkar Development Corporation (ADCL)',
+                    estno: '844262700901', estdate: '2026-08-12', type: 'LT extension', ltlen: '100 m', htlen: '', dtrcap: '',
+                    exec: 'LC', estsanc: 'Yes', wono: 'G-301', wodate: '2026-08-20', amount: 85000, qty: '1 Job',
+                    sancrecd: 'Yes', award: 'Yes', atype: 'LC', lec: 'AMD Electricals', adate: '2026-08-25',
+                    msent: 'No', mrecd: 'No', status: 'Work completed', rrNumber: 'RR-STK-2026-009', cr: 'Yes', bill: 'No',
+                    mbNo: '', mbPage: '', docs: 'Completion report'
+                };
+            }
+            const csv = [
+                schema.map(c => `"${c.header.replace(/"/g, '""')}"`).join(','),
+                schema.map(c => `"${String(sample[c.key] ?? '').replace(/"/g, '""')}"`).join(',')
+            ].join('\n');
+            downloadFile(csv, `AETech_${activeTab}_Template.csv`, 'text/csv');
+            toast(`Downloaded ${TAB_TITLES[activeTab]} CSV template`);
+        }
+
+        function downloadFile(content, name, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type }));
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function exportActiveCSV() {
+            const rows = db[activeTab];
+            if (!rows.length) return toast('No rows to export');
+            const schema = getSchemaForTab(activeTab);
+            const csv = [
+                schema.map(c => `"${c.header.replace(/"/g, '""')}"`).join(','),
+                ...rows.map(r => schema.map(c => {
+                    const val = Array.isArray(r[c.key]) ? r[c.key].join('; ') : (r[c.key] ?? '');
+                    return `"${String(val).replace(/"/g, '""')}"`;
+                }).join(','))
+            ].join('\n');
+            downloadFile(csv, `AETech_${activeTab}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+            toast(`Exported ${activeTab} CSV`);
+        }
+
+        function exportJSONBackup() {
+            downloadFile(JSON.stringify(db, null, 2), `AETech_Kushalnagar_FullBackup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+            toast('JSON Backup downloaded');
+        }
+
+        function importJSONBackup(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const p = JSON.parse(ev.target.result);
+                    if (p.capex && p.spill && p.breakdown && p.gk) {
+                        db = p; saveAll(); populateStaticDropdowns(); renderActiveTab(); toast('Backup restored!');
+                    } else toast('Invalid backup format');
+                } catch { toast('Failed to parse JSON'); }
+            };
+            r.readAsText(f); e.target.value = '';
+        }
+
+        function copyWhatsAppSummary() {
+            const rows = db[activeTab];
+            let body = `*AE Tech — Kushalnagar Sub-Division*\n*${TAB_TITLES[activeTab]}* (${new Date().toLocaleDateString('en-IN')})\n------------------------\n`;
+            if (activeTab === 'breakdown') {
+                const dec = rows.reduce((s, x) => s + Number(x.dtot || 0), 0);
+                const est = rows.reduce((s, x) => s + Number(x.etot || 0), 0);
+                body += `Declared Poles: *${dec}*\nEstimated Poles: *${est}*\nPending to Est.: *${dec - est}*\nBills Submitted: *${rows.filter(x => x.bill === 'Yes').length}*`;
+            } else {
+                const comp = rows.filter(x => x.status === 'Work completed').length;
+                const amt = rows.filter(x => x.bill === 'Yes').reduce((s, x) => s + Number(x.amount || 0), 0);
+                body += `Total Works: *${rows.length}*\nCompleted: *${comp}*\nPending: *${rows.length - comp}*\nTotal Bill Amount: *${inr(amt)}*`;
+                if (activeTab === 'gk') {
+                    const rrs = rows.map(x => x.rrNumber).filter(Boolean);
+                    if (rrs.length) body += `\nRR Numbers (${rrs.length}): ${rrs.join(', ')}`;
+                }
+            }
+            const ta = document.createElement('textarea');
+            ta.value = body;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            toast('WhatsApp summary copied!');
+        }
+
+        window.onload = function() {
+            loadAll();
+            populateStaticDropdowns();
+            renderActiveTab();
+        };
+    </script>
+</body>
+</html>
